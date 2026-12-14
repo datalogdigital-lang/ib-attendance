@@ -13,6 +13,7 @@ main{padding:14px;max-width:520px;margin:auto}
 .res{text-align:center;border:3px solid #ccd}.res.ok{border-color:#0d7a3a;background:#ecfaf1}.res.bad{border-color:#c0262d;background:#fdeeee}.res.wait{border-color:#e0a100;background:#fff8e6}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;width:100%;margin-top:8px;background:#1f4e8c;color:#fff}
 button.g{background:#e4e9f1;color:#1b2430}button.s{width:auto;padding:9px 12px;font-size:15px;margin:4px 4px 0 0}
+#cam.face video{transform:scaleX(-1);max-height:70vh}#cam.face button{display:none}#cam.face{position:fixed;inset:0;z-index:9;margin:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;background:#fff}
 video{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fit:cover}
 .muted{color:#5d6b7c;font-size:14px}.row{display:flex;gap:8px}.row>*{flex:1}
 input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10px;width:100%}
@@ -36,7 +37,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.19.0</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.20.0</p>
 </main>
 <canvas id="cv" class="hide"></canvas>
 <script src="idb.js"></script><script src="jsQR.js"></script>
@@ -53,17 +54,37 @@ function net(){$('net').textContent=navigator.onLine?'Online':'No internet';}
 function parse(txt){txt=String(txt||'');const o={};const t=txt.match(/IBID1\.[a-z0-9]+\.\d+\.(?:\d{8}|0)\.[A-Z0-9]+/i);if(t)o.t=t[0];
  const s=txt.match(/[#&?]s=([\w-]{20,})/)||txt.match(/\/macros\/s\/([\w-]{20,})\/exec/);if(s)o.s=s[1];return o}
 async function setSid(s){if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
-async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co()}}catch(e){}}
+async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co();if(CFG.self)faLoad().catch(()=>{})}}catch(e){}}
 function co(){if(CFG.co)$('co').textContent=CFG.co}
 function result(cls,t,d,x){show('res');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';}
 function gps(){return new Promise(r=>{if(!navigator.geolocation)return r(null);let done=0;const f=v=>{if(!done){done=1;r(v)}};setTimeout(()=>f(null),9000);
  navigator.geolocation.getCurrentPosition(p=>f({la:p.coords.latitude,lo:p.coords.longitude,ac:Math.round(p.coords.accuracy)}),()=>f(null),{enableHighAccuracy:true,timeout:8500,maximumAge:120000})})}
-async function selfie(){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320}},audio:false});const v=$('vid');show('cam');$('camt').textContent='Look at the screen – taking your photo…';v.srcObject=s;await v.play();
-  await new Promise(r=>setTimeout(r,1300));const c=$('cv'),w=240,h=Math.round(w*(v.videoHeight||240)/(v.videoWidth||240));c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);s.getTracks().forEach(t=>t.stop());v.srcObject=null;hide('cam');
-  const u=c.toDataURL('image/jpeg',.6);return u.length<115000?u:c.toDataURL('image/jpeg',.35)}catch(e){hide('cam');return null}}
+// ---- face: blink check (a printed photo cannot blink), then photo + face code. Works offline once the files are on the phone.
+let FA=null;
+function faLoad(){if(FA)return FA;FA=new Promise((res,rej)=>{if(window.faceapi)return res();const sc=document.createElement('script');sc.src='face-api.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})
+ .then(async()=>{for(const b of ['webgl','cpu']){try{if(await faceapi.tf.setBackend(b)){await faceapi.tf.ready();break}}catch(e){}}})
+ .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri('models'),faceapi.nets.faceLandmark68Net.loadFromUri('models'),faceapi.nets.faceRecognitionNet.loadFromUri('models')])).catch(e=>{FA=null;throw e});return FA}
+const ear=P=>{const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);return (d(P[1],P[5])+d(P[2],P[4]))/(2*d(P[0],P[3])||1)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function selfie(){let s=null;const v=$('vid'),c=$('cv');
+ try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480}},audio:false})}catch(e){return null}
+ show('cam');$('cam').classList.add('face');$('camt').innerHTML='<b style="font-size:22px">Look at the camera and BLINK your eyes</b>';v.srcObject=s;await v.play();
+ const out={lk:-1};let ok=false;try{await Promise.race([faLoad(),sleep(6000).then(()=>{throw 0})]);ok=true}catch(e){}
+ const grab=()=>{const w=240,h=Math.round(w*(v.videoHeight||320)/(v.videoWidth||240));c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h)};
+ if(ok){const opt=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.4});let top=0,shut=false,seen=0,t0=Date.now(),best=null;
+  while(Date.now()-t0<12000){const r=await (window.__det||faceapi.detectSingleFace)(v,opt).withFaceLandmarks();if(r){seen++;const L=r.landmarks.positions,e=(ear(L.slice(36,42))+ear(L.slice(42,48)))/2;
+    if(!shut){top=Math.max(top*.97,e);if(top>.2&&e<top*.7){shut=true;$('camt').innerHTML='<b style="font-size:22px">Good – keep looking</b>'}}
+    else if(e>top*.85){out.lk=1;break}}
+   else if(Date.now()-t0>4000&&!seen)$('camt').innerHTML='<b style="font-size:20px">Bring your face in front of the camera</b>';await sleep(40)}
+  if(out.lk!==1)out.lk=0;await sleep(250);grab();
+  try{let best=null;for(const z of [224,160,320]){const r=await faceapi.detectSingleFace(c,new faceapi.TinyFaceDetectorOptions({inputSize:z,scoreThreshold:.3})).withFaceLandmarks().withFaceDescriptor();if(r&&(!best||r.detection.score>best.detection.score))best=r;if(best&&best.detection.score>.6)break}
+   if(best)out.fd=Array.from(best.descriptor,x=>Math.round(x*1000)/1000);else out.nf=1}catch(e){}}
+ else{$('camt').innerHTML='<b style="font-size:20px">Taking your photo…</b>';await sleep(1300);grab()}
+ s.getTracks().forEach(t=>t.stop());v.srcObject=null;$('cam').classList.remove('face');hide('cam');
+ let u=c.toDataURL('image/jpeg',.6);if(u.length>=115000)u=c.toDataURL('image/jpeg',.35);out.ph=u;return out}
 async function hist(add,patch){let H=(await IBA.get('hist'))||[];if(add)H.push(add);if(patch)H=H.map(h=>h.id===patch.id?{...h,...patch}:h);H=H.slice(-30);await IBA.set('hist',H);drawHist(H)}
 async function drawHist(H){H=H||(await IBA.get('hist'))||[];const Q=await IBA.all();
- $('hist').innerHTML=H.length?H.slice().reverse().slice(0,12).map(h=>{const w=Q.some(q=>q.id===h.id),cls=w?'w':h.ok===false?'x':'k',st=w?'waiting':h.ok===false?'refused':'sent';
+ $('hist').innerHTML=H.length?H.slice().reverse().slice(0,12).map(h=>{const w=Q.some(q=>q.id===h.id),cls=w?'w':h.dup?'w':h.ok===false?'x':'k',st=w?'waiting':h.dup?'already marked':h.ok===false?'refused':'sent';
   return `<div class="h"><span>${esc(h.at.slice(8,10)+'.'+h.at.slice(5,7))} ${esc(hm(h.at))} · ${esc(h.t||(h.lv?h.lv:'scan'))}${h.d?'<br><span class="muted">'+esc(h.d)+'</span>':''}</span><span class="pill ${cls}">${st}</span></div>`}).join(''):'None yet.';
  $('qinfo').textContent=Q.length?Q.length+' scan(s) waiting to be sent.':'Everything is sent.'}
 // a card was scanned (from the phone camera link or the in-app camera)
@@ -73,11 +94,11 @@ async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the 
  result('wait',s.lv?s.lv+' SAVED':'SAVED '+hm(s.at),'Saved on this phone.','Getting location…');s.lv?hide('lvb'):show('lvb');
  if(CFG.self===undefined&&navigator.onLine&&!s.lv)await Promise.race([hello(),new Promise(r=>setTimeout(r,4000))]);
  const g=await gps();if(g){s.g=g}$('rx').textContent=g?'Location saved.':'No location (allow location for this page).';
- if(CFG.self&&!s.lv){const p=await selfie();if(p)s.ph=p}
+ if(CFG.self&&!s.lv){const f=await selfie();if(f)Object.assign(s,f)}
  if((await IBA.all()).some(q=>q.id===s.id))await IBA.put(s);sendNow()}
 async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet now. Scans will be sent by themselves later.');regSync();return drawHist()}
  const r=await IBA.flush();if(r&&r.cfg){CFG=r.cfg;co()}
- if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d});if(last&&x.id===last.id&&!x.dupe){result(x.ok?'ok':'bad',x.t,x.d,'');if(x.ok&&x.k==='lv')hide('lvb')}}
+ if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?'ok':x.dup?'wait':'bad',x.t,x.d,'');if(x.ok&&x.k==='lv')hide('lvb')}}
  if(!r)regSync();drawHist()}
 function alertBox(m){$('qinfo').textContent=m}
 async function regSync(){try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ib-send')}catch(e){}}
@@ -99,5 +120,5 @@ window.addEventListener('hashchange',fromLink);window.addEventListener('online',
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendNow()});setInterval(()=>{if(navigator.onLine)sendNow()},60000);
 (async()=>{net();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  SID=(await IBA.get('sid'))||localStorage.ibSid||'';if(SID&&!(await IBA.get('sid')))await IBA.set('sid',SID);CFG=(await IBA.get('cfg'))||{};co();
- await fromLink();if(!SID)show('setup');else hello();drawHist();if(!last)sendNow()})();
+ await fromLink();if(!SID)show('setup');else hello();if(CFG.self&&navigator.onLine)setTimeout(()=>faLoad().catch(()=>{}),1500);drawHist();if(!last)sendNow()})();
 </script></body></html>
