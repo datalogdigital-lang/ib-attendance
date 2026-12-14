@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IB Attendance</title><meta name="theme-color" content="#1f4e8c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2f7;color:#1b2430}
+header{background:#1f4e8c;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header img{width:34px;height:34px;border-radius:8px}
+header b{font-size:19px}header small{display:block;opacity:.85;font-size:13px}
+main{padding:14px;max-width:520px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+.big{font-size:30px;font-weight:800;letter-spacing:.5px}.ok{color:#0d7a3a}.bad{color:#c0262d}.wait{color:#9a6400}
+.res{text-align:center;border:3px solid #ccd}.res.ok{border-color:#0d7a3a;background:#ecfaf1}.res.bad{border-color:#c0262d;background:#fdeeee}.res.wait{border-color:#e0a100;background:#fff8e6}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;width:100%;margin-top:8px;background:#1f4e8c;color:#fff}
+button.g{background:#e4e9f1;color:#1b2430}button.s{width:auto;padding:9px 12px;font-size:15px;margin:4px 4px 0 0}
+video{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fit:cover}
+.muted{color:#5d6b7c;font-size:14px}.row{display:flex;gap:8px}.row>*{flex:1}
+input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10px;width:100%}
+.h{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #eef}.h:first-child{border-top:0}
+.pill{align-self:flex-start;white-space:nowrap;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#eef}.pill.w{background:#fff1cc;color:#7a5200}.pill.k{background:#dff5e7;color:#0d7a3a}.pill.x{background:#fde2e2;color:#a01d22}
+#net{font-size:13px;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:auto;background:#ffffff26}
+.hide{display:none}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><b>IB Attendance</b><small id="co">Scan your ID card</small></div><span id="net"></span></header>
+<main>
+ <div id="setup" class="card hide"><b>First time on this phone</b>
+  <p>Open the attendance link that the office gave you, or scan your ID card / the office's phone QR with the button below.</p></div>
+ <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div>
+  <div id="lvb" class="hide"><p class="muted" style="margin:10px 0 0">Taking leave today instead?</p>
+   <div class="row"><button class="g s" onclick="lvOpen('CL')">Take CL</button><button class="g s" onclick="lvOpen('ML')">Take ML</button></div></div></div>
+ <div id="lv" class="card hide"><b id="lvt">Leave</b>
+  <div class="row" style="margin-top:8px"><label>From<br><input type="date" id="lvf"></label><label>Days<br><select id="lvn"></select></label></div>
+  <button onclick="lvSave()">Save leave</button><button class="g" onclick="hide('lv')">Cancel</button></div>
+ <div id="cam" class="card hide"><video id="vid" playsinline muted></video><p class="muted" id="camt">Hold the QR of the ID card inside the box.</p><button class="g" onclick="camStop()">Close camera</button></div>
+ <button id="scanb" onclick="camStart()">📷 Scan ID card</button>
+ <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
+ <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
+  <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.19.0</p>
+</main>
+<canvas id="cv" class="hide"></canvas>
+<script src="idb.js"></script><script src="jsQR.js"></script>
+<script>
+const $=id=>document.getElementById(id),show=id=>$(id).classList.remove('hide'),hide=id=>$(id).classList.add('hide');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SID='',CFG={},last=null,camS=null,camT=0,ip=null;
+const dev=(()=>{let d=localStorage.ibDev;if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.ibDev=d}return d})();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function net(){$('net').textContent=navigator.onLine?'Online':'No internet';}
+// read what a card / link QR contains: token and/or office script id
+function parse(txt){txt=String(txt||'');const o={};const t=txt.match(/IBID1\.[a-z0-9]+\.\d+\.(?:\d{8}|0)\.[A-Z0-9]+/i);if(t)o.t=t[0];
+ const s=txt.match(/[#&?]s=([\w-]{20,})/)||txt.match(/\/macros\/s\/([\w-]{20,})\/exec/);if(s)o.s=s[1];return o}
+async function setSid(s){if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
+async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co()}}catch(e){}}
+function co(){if(CFG.co)$('co').textContent=CFG.co}
+function result(cls,t,d,x){show('res');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';}
+function gps(){return new Promise(r=>{if(!navigator.geolocation)return r(null);let done=0;const f=v=>{if(!done){done=1;r(v)}};setTimeout(()=>f(null),9000);
+ navigator.geolocation.getCurrentPosition(p=>f({la:p.coords.latitude,lo:p.coords.longitude,ac:Math.round(p.coords.accuracy)}),()=>f(null),{enableHighAccuracy:true,timeout:8500,maximumAge:120000})})}
+async function selfie(){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320}},audio:false});const v=$('vid');show('cam');$('camt').textContent='Look at the screen – taking your photo…';v.srcObject=s;await v.play();
+  await new Promise(r=>setTimeout(r,1300));const c=$('cv'),w=240,h=Math.round(w*(v.videoHeight||240)/(v.videoWidth||240));c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);s.getTracks().forEach(t=>t.stop());v.srcObject=null;hide('cam');
+  const u=c.toDataURL('image/jpeg',.6);return u.length<115000?u:c.toDataURL('image/jpeg',.35)}catch(e){hide('cam');return null}}
+async function hist(add,patch){let H=(await IBA.get('hist'))||[];if(add)H.push(add);if(patch)H=H.map(h=>h.id===patch.id?{...h,...patch}:h);H=H.slice(-30);await IBA.set('hist',H);drawHist(H)}
+async function drawHist(H){H=H||(await IBA.get('hist'))||[];const Q=await IBA.all();
+ $('hist').innerHTML=H.length?H.slice().reverse().slice(0,12).map(h=>{const w=Q.some(q=>q.id===h.id),cls=w?'w':h.ok===false?'x':'k',st=w?'waiting':h.ok===false?'refused':'sent';
+  return `<div class="h"><span>${esc(h.at.slice(8,10)+'.'+h.at.slice(5,7))} ${esc(hm(h.at))} · ${esc(h.t||(h.lv?h.lv:'scan'))}${h.d?'<br><span class="muted">'+esc(h.d)+'</span>':''}</span><span class="pill ${cls}">${st}</span></div>`}).join(''):'None yet.';
+ $('qinfo').textContent=Q.length?Q.length+' scan(s) waiting to be sent.':'Everything is sent.'}
+// a card was scanned (from the phone camera link or the in-app camera)
+async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');return}
+ const s={id:uid(),t:tok,at:new Date().toISOString(),dev,...(extra||{})};await IBA.put(s);last={tok,id:s.id,day:today()};
+ await hist({id:s.id,at:s.at,lv:s.lv,t:s.lv?s.lv+' (waiting)':'Scan '+hm(s.at)});
+ result('wait',s.lv?s.lv+' SAVED':'SAVED '+hm(s.at),'Saved on this phone.','Getting location…');s.lv?hide('lvb'):show('lvb');
+ if(CFG.self===undefined&&navigator.onLine&&!s.lv)await Promise.race([hello(),new Promise(r=>setTimeout(r,4000))]);
+ const g=await gps();if(g){s.g=g}$('rx').textContent=g?'Location saved.':'No location (allow location for this page).';
+ if(CFG.self&&!s.lv){const p=await selfie();if(p)s.ph=p}
+ if((await IBA.all()).some(q=>q.id===s.id))await IBA.put(s);sendNow()}
+async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet now. Scans will be sent by themselves later.');regSync();return drawHist()}
+ const r=await IBA.flush();if(r&&r.cfg){CFG=r.cfg;co()}
+ if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d});if(last&&x.id===last.id&&!x.dupe){result(x.ok?'ok':'bad',x.t,x.d,'');if(x.ok&&x.k==='lv')hide('lvb')}}
+ if(!r)regSync();drawHist()}
+function alertBox(m){$('qinfo').textContent=m}
+async function regSync(){try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ib-send')}catch(e){}}
+function lvOpen(k){if(!last)return;$('lvt').textContent='Take '+k+(k==='CL'?' (casual leave)':' (medical leave)');$('lvt').dataset.k=k;$('lvf').value=today();
+ $('lvn').innerHTML=Array.from({length:15},(_,i)=>`<option>${i+1}</option>`).join('');show('lv')}
+async function lvSave(){const k=$('lvt').dataset.k;hide('lv');await scan(last.tok,{lv:k,from:$('lvf').value||today(),n:+$('lvn').value||1,undo:last.day===$('lvf').value?last.id:''})}
+// in-app camera scanner (for any card, old or new)
+async function camStart(){try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(e){result('bad','CAMERA BLOCKED','Allow the camera for this page in the browser settings.');return}
+ const v=$('vid');v.srcObject=camS;show('cam');$('camt').textContent='Hold the QR of the ID card inside the box.';await v.play();const c=$('cv'),x=c.getContext('2d',{willReadFrequently:true});
+ const tick=async()=>{if(!camS)return;if(v.videoWidth){const w=Math.min(640,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);
+  const q=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(q&&q.data){const o=parse(q.data);if(o.s)await setSid(o.s);
+   if(o.t){camStop();if(navigator.vibrate)navigator.vibrate(120);return scan(o.t)}if(o.s){camStop();result('ok','READY','This phone is connected to the office. Now scan your ID card.');return}
+   $('camt').textContent='This QR is not an ID card.'}}camT=requestAnimationFrame(tick)};tick()}
+function camStop(){cancelAnimationFrame(camT);if(camS)camS.getTracks().forEach(t=>t.stop());camS=null;$('vid').srcObject=null;hide('cam')}
+async function fromLink(){const o=parse(location.hash);if(o.s)await setSid(o.s);if(o.t){history.replaceState(null,'',location.pathname+(SID?'#s='+SID:''));await scan(o.t)}}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;show('instb')});
+async function install(){if(ip){ip.prompt();ip=null;hide('instb')}}
+window.addEventListener('hashchange',fromLink);window.addEventListener('online',()=>{net();hello();sendNow()});window.addEventListener('offline',net);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendNow()});setInterval(()=>{if(navigator.onLine)sendNow()},60000);
+(async()=>{net();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ SID=(await IBA.get('sid'))||localStorage.ibSid||'';if(SID&&!(await IBA.get('sid')))await IBA.set('sid',SID);CFG=(await IBA.get('cfg'))||{};co();
+ await fromLink();if(!SID)show('setup');else hello();drawHist();if(!last)sendNow()})();
+</script></body></html>
