@@ -27,7 +27,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
 <main>
  <div id="setup" class="card hide"><b>First time on this phone</b>
   <p>Open the attendance link that the office gave you, or scan your ID card / the office's phone QR with the button below.</p></div>
- <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="rb" class="bal hide"></div>
+ <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="rb" class="bal hide"></div><button id="fxb" class="hide" style="background:#b26a00" onclick="faceRetry()">📸 Retake face photo</button>
   <div id="lvb" class="hide"><p class="muted" style="margin:10px 0 0">Need leave? Ask the office:</p>
    <div class="row"><button class="g s" onclick="lvOpen('CL')">Ask for CL</button><button class="g s" onclick="lvOpen('ML')">Ask for ML</button></div></div></div>
  <div id="lv" class="card hide"><b id="lvt">Leave</b>
@@ -39,7 +39,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.22.0</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.23.0</p>
 </main>
 <canvas id="cv" class="hide"></canvas>
 <script src="idb.js"></script><script src="jsQR.js"></script>
@@ -58,7 +58,7 @@ function parse(txt){txt=String(txt||'');const o={};const t=txt.match(/IBID1\.[a-
 async function setSid(s){if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
 async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co();if(CFG.self)faLoad().catch(()=>{})}}catch(e){}}
 function co(){if(CFG.co)$('co').textContent=CFG.co}
-function result(cls,t,d,x,b){show('res');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';$('rb').textContent=b||'';b?show('rb'):hide('rb')}
+function result(cls,t,d,x,b){show('res');hide('fxb');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';$('rb').textContent=b||'';b?show('rb'):hide('rb')}
 function gps(){return new Promise(r=>{if(!navigator.geolocation)return r(null);let done=0;const f=v=>{if(!done){done=1;r(v)}};setTimeout(()=>f(null),9000);
  navigator.geolocation.getCurrentPosition(p=>f({la:p.coords.latitude,lo:p.coords.longitude,ac:Math.round(p.coords.accuracy)}),()=>f(null),{enableHighAccuracy:true,timeout:8500,maximumAge:120000})})}
 // ---- face: blink check (a printed photo cannot blink), then photo + face code. Works offline once the files are on the phone.
@@ -91,7 +91,7 @@ async function drawHist(H){H=H||(await IBA.get('hist'))||[];const Q=await IBA.al
  $('qinfo').textContent=Q.length?Q.length+' scan(s) waiting to be sent.':'Everything is sent.'}
 // a card was scanned (from the phone camera link or the in-app camera)
 async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');return}
- const s={id:uid(),t:tok,at:new Date().toISOString(),dev,...(extra||{})};await IBA.put(s);last={tok,id:s.id,day:today()};
+ const s={id:uid(),t:tok,at:new Date().toISOString(),dev,...(extra||{})};await IBA.put(s);last={tok,id:s.id,day:today(),at:s.at,fx:0};
  await hist({id:s.id,at:s.at,lv:s.lv,t:s.lv?s.lv+' (waiting)':'Scan '+hm(s.at)});
  result('wait',s.lv?s.lv+' REQUEST SAVED':'SAVED '+hm(s.at),'Saved on this phone.','Getting location…');s.lv?hide('lvb'):show('lvb');
  if(CFG.self===undefined&&navigator.onLine&&!s.lv)await Promise.race([hello(),new Promise(r=>setTimeout(r,4000))]);
@@ -100,7 +100,7 @@ async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the 
  if((await IBA.all()).some(q=>q.id===s.id))await IBA.put(s);sendNow()}
 async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet now. Scans will be sent by themselves later.');regSync();return drawHist()}
  const r=await IBA.flush();if(r&&r.cfg){CFG=r.cfg;co()}
- if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?'ok':x.dup?'wait':'bad',x.t,x.d,'',x.bal);if(x.ok&&x.k==='lv')hide('lvb')}}
+ if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?(x.fx?'wait':'ok'):x.dup?'wait':'bad',x.t,x.d,'',x.bal);if(x.fx&&last.fx<2)show('fxb');if(x.ok&&x.k==='lv')hide('lvb')}}
  if(!r)regSync();drawHist()}
 function alertBox(m){$('qinfo').textContent=m}
 async function regSync(){try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ib-send')}catch(e){}}
@@ -126,6 +126,11 @@ async function camStart(){try{camS=await navigator.mediaDevices.getUserMedia({vi
 async function camTorch(){if(!camTr)return;camTo=!camTo;try{await camTr.applyConstraints({advanced:[{torch:camTo}]})}catch(e){}}
 async function camZoom(){if(!camTr)return;try{const c=camTr.getCapabilities(),st=[c.zoom.min||1,Math.min(2,c.zoom.max),Math.min(3,c.zoom.max)];camZ=(camZ+1)%st.length;await camTr.applyConstraints({advanced:[{zoom:st[camZ]}]});$('zoomb').textContent='🔍 Zoom '+(+st[camZ]).toFixed(1)+'×'}catch(e){}}
 let camMode='';
+// face did not match the ID photo: take the face photo again (needs internet; the scan itself is already saved)
+async function faceRetry(){if(!last||!last.id)return;hide('fxb');if(!navigator.onLine){result('wait','NO INTERNET','Your scan is saved. The office will check the photo.');return}
+ last.fx++;const f=await selfie();if(!f||!f.fd){result('wait','NO FACE FOUND','Your scan is saved. Hold the phone in front of your face in good light.');if(last.fx<2)show('fxb');return}
+ result('wait','PLEASE WAIT','Checking your face…');try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),fix:last.id,t:last.tok,at:last.at,dev,...f}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];if(!x)throw 0;
+  result(x.ok&&!x.fx?'ok':'wait',x.t,x.d,'');if(x.fx&&last.fx<2)show('fxb')}catch(e){result('wait','NO ANSWER','Your scan is saved. The office will check the photo.')}}
 function balStart(){const go=()=>{camMode='bal';camStart()};if((CFG.v||0)>=5||!navigator.onLine)return go();hello().then(()=>{if((CFG.v||0)>=5)go();else result('wait','NOT READY YET','The office has to update its attendance link first (Invoice Book 2.22). Ask the office.')})}
 async function balCheck(tok){if(!SID){result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');return}
  if(!navigator.onLine){result('wait','NO INTERNET','Your leave balance needs internet. Try again when the phone is online.');return}
