@@ -30,8 +30,9 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
   <p>Open the attendance link that the office gave you, or scan your ID card / the office's phone QR with the button below.</p></div>
  <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="rb" class="bal hide"></div><button id="fxb" class="hide" style="background:#b26a00" onclick="faceRetry()">📸 Retake face photo</button>
   <div id="lvb" class="hide"><p class="muted" style="margin:10px 0 0">Need leave? Ask the office:</p>
-   <div class="row"><button class="g s" onclick="lvOpen('CL')">Ask for CL</button><button class="g s" onclick="lvOpen('ML')">Ask for ML</button></div></div></div>
+   <div class="row"><button class="g s" onclick="lvOpen('CL')">Ask for CL</button><button class="g s" onclick="lvOpen('ML')">Ask for ML</button></div><button class="g s" style="width:100%" onclick="lvOpen('SL')">Ask for other leave (write the reason)</button></div></div>
  <div id="lv" class="card hide"><b id="lvt">Leave</b>
+  <div id="lvrw" class="hide" style="margin-top:8px"><label>Why do you need this leave?<br><textarea id="lvrs" rows="3" maxlength="200" style="font:inherit;width:100%;padding:10px;border:1px solid #bcc6d3;border-radius:10px" placeholder="e.g. Sister's marriage"></textarea></label></div>
   <div class="row" style="margin-top:8px"><label>From<br><input type="date" id="lvf"></label><label>Days<br><select id="lvn"></select></label></div>
   <p class="muted" style="margin:8px 0 0">The office must approve it. You will see the answer here (press “My leave”).</p><button onclick="lvSave()">Send leave request</button><button class="g" onclick="hide('lv')">Cancel</button></div>
  <div id="cam" class="card hide"><div id="vbx" style="position:relative"><video id="vid" playsinline muted></video><div id="qbox" style="position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none"></div></div><p class="muted" id="camt">Hold the QR of the ID card inside the box.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g hide" id="torchb" onclick="camTorch()">🔦 Light</button><button class="g hide" id="zoomb" onclick="camZoom()">🔍 Zoom</button><button class="g" onclick="camStop()">Close camera</button></div></div>
@@ -40,7 +41,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.23.2</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.24.0</p>
 </main>
 <canvas id="cv" class="hide"></canvas>
 <script src="idb.js"></script><script src="jsQR.js"></script>
@@ -94,7 +95,7 @@ async function drawHist(H){H=H||(await IBA.get('hist'))||[];const Q=await IBA.al
 async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');return}
  const s={id:uid(),t:tok,at:new Date().toISOString(),dev,...(extra||{})};await IBA.put(s);last={tok,id:s.id,day:today(),at:s.at,fx:0};
  await hist({id:s.id,at:s.at,lv:s.lv,t:s.lv?s.lv+' (waiting)':'Scan '+hm(s.at)});
- result('wait',s.lv?s.lv+' REQUEST SAVED':'SAVED '+hm(s.at),'Saved on this phone.','Getting location…');s.lv?hide('lvb'):show('lvb');
+ result('wait',s.lv?(s.lv==='SL'?'LEAVE':s.lv)+' REQUEST SAVED':'SAVED '+hm(s.at),'Saved on this phone.','Getting location…');s.lv?hide('lvb'):show('lvb');
  if(CFG.self===undefined&&navigator.onLine&&!s.lv)await Promise.race([hello(),new Promise(r=>setTimeout(r,4000))]);
  const g=await gps();if(g){s.g=g}$('rx').textContent=g?'Location saved.':'No location (allow location for this page).';
  if(CFG.self&&!s.lv){const f=await selfie();if(f)Object.assign(s,f)}
@@ -105,9 +106,9 @@ async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet n
  if(!r)regSync();drawHist()}
 function alertBox(m){$('qinfo').textContent=m}
 async function regSync(){try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ib-send')}catch(e){}}
-function lvOpen(k){if(!last)return;$('lvt').textContent='Ask for '+k+(k==='CL'?' (casual leave)':' (medical leave)');$('lvt').dataset.k=k;$('lvf').value=today();
+function lvOpen(k){if(!last)return;if(k==='SL'&&(CFG.v||0)<9){result('wait','NOT READY YET','The office has to update its attendance link first (Invoice Book 2.27). Ask the office.');return}$('lvt').textContent=k==='SL'?'Ask for other leave':'Ask for '+k+(k==='CL'?' (casual leave)':' (medical leave)');k==='SL'?show('lvrw'):hide('lvrw');$('lvrs').value='';$('lvt').dataset.k=k;$('lvf').value=today();
  $('lvn').innerHTML=Array.from({length:15},(_,i)=>`<option>${i+1}</option>`).join('');show('lv')}
-async function lvSave(){const k=$('lvt').dataset.k;hide('lv');await scan(last.tok,{lv:k,from:$('lvf').value||today(),n:+$('lvn').value||1,undo:last.day===$('lvf').value?last.id:''})}
+async function lvSave(){const k=$('lvt').dataset.k,rs=$('lvrs').value.trim();if(k==='SL'&&!rs){$('lvrs').focus();$('lvrs').style.borderColor='#c0262d';return}hide('lv');await scan(last.tok,{lv:k,rs:k==='SL'?rs:'',from:$('lvf').value||today(),n:+$('lvn').value||1,undo:last.day===$('lvf').value?last.id:''})}
 // in-app camera scanner (for any card, old or new)
 let camBD=null,camK=0,camTr=null,camTo=false,camZ=0;
 async function camStart(){try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(e2){result('bad','CAMERA BLOCKED','Allow the camera for this page in the browser settings.');return}}
