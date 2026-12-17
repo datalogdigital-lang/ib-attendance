@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id),show=id=>$(id).classList.remove('hide'),
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const H=Object.fromEntries(location.hash.slice(1).split('&').map(x=>x.split('=').map(decodeURIComponent)).filter(x=>x[0]));
-const SID=String(H.s||'').replace(/[^\w-]/g,''),INV=String(H.i||'').replace(/[^\w]/g,''),URL0='https://script.google.com/macros/s/'+SID+'/exec';
+const SIDMAP={'AKfycbwxMyioK5SqpvIyQauLuOx1O4si8rU1_KItgzwHOIcfSyduZ-qN2B5YXFc8ietD63IzqA':'AKfycbznt2RBKGNpyI8Fuow3Vf6acK8KIxjy5AIo-_xMukIjsluc0ODl72yvJaIT_BtlKp5-hg'};const SID=(x=>SIDMAP[x]||x)(String(H.s||'').replace(/[^\w-]/g,'')),INV=String(H.i||'').replace(/[^\w]/g,''),URL0='https://script.google.com/macros/s/'+SID+'/exec';
 const dev=(()=>{let d=localStorage.ibDev;if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.ibDev=d}return d})();
 const DOCS=[['idf','Aadhaar – front (masked)',1],['idb','Aadhaar – back',0],['pan','PAN card',0],['bank','Bank passbook / cancelled cheque',0],['oth','Other (certificate, experience letter)',0]];
 const IMG={},F=['name','fat','dob','gen','blood','mob','email','addr','paddr','ename','erel','emob','qual','ad4','pan','bank','ifsc','ac4'];

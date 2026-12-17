@@ -41,7 +41,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.24.1</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.24.2</p>
 </main>
 <canvas id="cv" class="hide"></canvas>
 <script src="idb.js"></script><script src="jsQR.js"></script>
@@ -57,7 +57,8 @@ function net(){$('net').textContent=navigator.onLine?'Online':'No internet';}
 // read what a card / link QR contains: token and/or office script id
 function parse(txt){txt=String(txt||'');const o={};const t=txt.match(/IBID1\.[a-z0-9]+\.\d+\.(?:\d{8}|0)\.[A-Z0-9]+/i);if(t)o.t=t[0];
  const s=txt.match(/[#&?]s=([\w-]{20,})/)||txt.match(/\/macros\/s\/([\w-]{20,})\/exec/);if(s)o.s=s[1];return o}
-async function setSid(s){if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
+const SIDMAP={'AKfycbwxMyioK5SqpvIyQauLuOx1O4si8rU1_KItgzwHOIcfSyduZ-qN2B5YXFc8ietD63IzqA':'AKfycbznt2RBKGNpyI8Fuow3Vf6acK8KIxjy5AIo-_xMukIjsluc0ODl72yvJaIT_BtlKp5-hg'};function smap(s){return SIDMAP[s]||s}
+async function setSid(s){s=smap(s);if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
 async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co();if(CFG.self)faLoad().catch(()=>{})}}catch(e){}}
 function co(){if(CFG.co)$('co').textContent=CFG.co}
 function result(cls,t,d,x,b){show('res');hide('fxb');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';if(b)LBAL=b;$('rb').innerHTML=balHtml(b);b?show('rb'):hide('rb')}
@@ -153,6 +154,6 @@ async function install(){if(ip){ip.prompt();ip=null;hide('instb')}}
 window.addEventListener('hashchange',fromLink);window.addEventListener('online',()=>{net();hello();sendNow()});window.addEventListener('offline',net);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendNow()});setInterval(()=>{if(navigator.onLine)sendNow()},60000);
 (async()=>{net();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- SID=(await IBA.get('sid'))||localStorage.ibSid||'';if(SID&&!(await IBA.get('sid')))await IBA.set('sid',SID);CFG=(await IBA.get('cfg'))||{};co();
+ SID=smap((await IBA.get('sid'))||localStorage.ibSid||'');if(SID&&localStorage.ibSid&&localStorage.ibSid!==SID){localStorage.ibSid=SID;await IBA.set('sid',SID)}if(SID&&!(await IBA.get('sid')))await IBA.set('sid',SID);CFG=(await IBA.get('cfg'))||{};co();
  await fromLink();if(!SID)show('setup');else hello();if(CFG.self&&navigator.onLine)setTimeout(()=>faLoad().catch(()=>{}),1500);drawHist();if(!last)sendNow()})();
 </script></body></html>
