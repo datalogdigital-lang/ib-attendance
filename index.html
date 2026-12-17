@@ -21,6 +21,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
 .pill{align-self:flex-start;white-space:nowrap;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#eef}.pill.w{background:#fff1cc;color:#7a5200}.pill.k{background:#dff5e7;color:#0d7a3a}.pill.x{background:#fde2e2;color:#a01d22}
 #net{font-size:13px;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:auto;background:#ffffff26}
 .bal{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f1f4f9;text-align:left;white-space:pre-line;font-size:15px;color:#1b2430}
+.lvr{display:flex;gap:8px}.lvb{flex:1;background:#fff;border:1px solid #d7dee8;border-radius:10px;padding:8px 10px}.lvn{display:flex;gap:10px;align-items:baseline;margin-top:4px;font-size:15px}.lvn b{font-size:20px}
 .hide{display:none}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>IB Attendance</b><small id="co">Scan your ID card</small></div><span id="net"></span></header>
@@ -39,7 +40,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.23.1</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.23.2</p>
 </main>
 <canvas id="cv" class="hide"></canvas>
 <script src="idb.js"></script><script src="jsQR.js"></script>
@@ -58,7 +59,7 @@ function parse(txt){txt=String(txt||'');const o={};const t=txt.match(/IBID1\.[a-
 async function setSid(s){if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
 async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co();if(CFG.self)faLoad().catch(()=>{})}}catch(e){}}
 function co(){if(CFG.co)$('co').textContent=CFG.co}
-function result(cls,t,d,x,b){show('res');hide('fxb');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';$('rb').textContent=b||'';b?show('rb'):hide('rb')}
+function result(cls,t,d,x,b){show('res');hide('fxb');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';$('rb').innerHTML=balHtml(b);b?show('rb'):hide('rb')}
 function gps(){return new Promise(r=>{if(!navigator.geolocation)return r(null);let done=0;const f=v=>{if(!done){done=1;r(v)}};setTimeout(()=>f(null),9000);
  navigator.geolocation.getCurrentPosition(p=>f({la:p.coords.latitude,lo:p.coords.longitude,ac:Math.round(p.coords.accuracy)}),()=>f(null),{enableHighAccuracy:true,timeout:8500,maximumAge:120000})})}
 // ---- face: blink check (a printed photo cannot blink), then photo + face code. Works offline once the files are on the phone.
@@ -126,6 +127,10 @@ async function camStart(){try{camS=await navigator.mediaDevices.getUserMedia({vi
 async function camTorch(){if(!camTr)return;camTo=!camTo;try{await camTr.applyConstraints({advanced:[{torch:camTo}]})}catch(e){}}
 async function camZoom(){if(!camTr)return;try{const c=camTr.getCapabilities(),st=[c.zoom.min||1,Math.min(2,c.zoom.max),Math.min(3,c.zoom.max)];camZ=(camZ+1)%st.length;await camTr.applyConstraints({advanced:[{zoom:st[camZ]}]});$('zoomb').textContent='🔍 Zoom '+(+st[camZ]).toFixed(1)+'×'}catch(e){}}
 let camMode='';
+// "CL left this year: 9 of 12" -> two boxes: taken / left
+function balHtml(b){b=String(b||'');const L=b.split('\n'),m=[...(L[0]||'').matchAll(/(CL|ML) left this year: (-?\d+) of (\d+)/g)];if(!m.length)return esc(b);
+ const box=([,k,l,q])=>{const left=Math.max(0,+l),tk=Math.max(0,+q-+l);return `<div class="lvb"><b>${k}</b> <span class="muted">${k==='CL'?'casual':'medical'} leave this year</span><div class="lvn"><span>Taken <b>${tk}</b></span><span>Left <b class="${left?'ok':'bad'}">${left}</b></span><span class="muted">of ${q}</span></div></div>`};
+ return `<div class="lvr">${m.map(box).join('')}</div>`+(L.length>1?'<div style="margin-top:6px">'+esc(L.slice(1).join('\n'))+'</div>':'')}
 // face did not match the ID photo: take the face photo again (needs internet; the scan itself is already saved)
 async function faceRetry(){if(!last||!last.id)return;hide('fxb');if(!navigator.onLine){result('wait','NO INTERNET','Your scan is saved. The office will check the photo.');return}
  last.fx++;const f=await selfie();if(!f||!f.fd){result('wait','NO FACE FOUND','Your scan is saved. Hold the phone in front of your face in good light.');if(last.fx<2)show('fxb');return}
