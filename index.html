@@ -31,7 +31,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="rb" class="bal hide"></div><button id="fxb" class="hide" style="background:#b26a00" onclick="faceRetry()">📸 Retake face photo</button>
   <div id="lvb" class="hide"><p class="muted" style="margin:10px 0 0">Need leave? Ask the office:</p>
    <div class="row"><button class="g s" onclick="lvOpen('CL')">Ask for CL</button><button class="g s" onclick="lvOpen('ML')">Ask for ML</button></div><button class="g s" style="width:100%" onclick="lvOpen('SL')">Ask for other leave (write the reason)</button></div></div>
- <div id="lv" class="card hide"><b id="lvt">Leave</b>
+ <div id="lv" class="card hide"><b id="lvt">Leave</b><div id="lvbal" class="bal" style="margin-top:8px">Checking your CL / ML balance…</div>
   <div id="lvrw" class="hide" style="margin-top:8px"><label>Why do you need this leave?<br><textarea id="lvrs" rows="3" maxlength="200" style="font:inherit;width:100%;padding:10px;border:1px solid #bcc6d3;border-radius:10px" placeholder="e.g. Sister's marriage"></textarea></label></div>
   <div class="row" style="margin-top:8px"><label>From<br><input type="date" id="lvf"></label><label>Days<br><select id="lvn"></select></label></div>
   <p class="muted" style="margin:8px 0 0">The office must approve it. You will see the answer here (press “My leave”).</p><button onclick="lvSave()">Send leave request</button><button class="g" onclick="hide('lv')">Cancel</button></div>
@@ -41,7 +41,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.24.0</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.24.1</p>
 </main>
 <canvas id="cv" class="hide"></canvas>
 <script src="idb.js"></script><script src="jsQR.js"></script>
@@ -60,7 +60,7 @@ function parse(txt){txt=String(txt||'');const o={};const t=txt.match(/IBID1\.[a-
 async function setSid(s){if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
 async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co();if(CFG.self)faLoad().catch(()=>{})}}catch(e){}}
 function co(){if(CFG.co)$('co').textContent=CFG.co}
-function result(cls,t,d,x,b){show('res');hide('fxb');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';$('rb').innerHTML=balHtml(b);b?show('rb'):hide('rb')}
+function result(cls,t,d,x,b){show('res');hide('fxb');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';if(b)LBAL=b;$('rb').innerHTML=balHtml(b);b?show('rb'):hide('rb')}
 function gps(){return new Promise(r=>{if(!navigator.geolocation)return r(null);let done=0;const f=v=>{if(!done){done=1;r(v)}};setTimeout(()=>f(null),9000);
  navigator.geolocation.getCurrentPosition(p=>f({la:p.coords.latitude,lo:p.coords.longitude,ac:Math.round(p.coords.accuracy)}),()=>f(null),{enableHighAccuracy:true,timeout:8500,maximumAge:120000})})}
 // ---- face: blink check (a printed photo cannot blink), then photo + face code. Works offline once the files are on the phone.
@@ -106,7 +106,7 @@ async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet n
  if(!r)regSync();drawHist()}
 function alertBox(m){$('qinfo').textContent=m}
 async function regSync(){try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ib-send')}catch(e){}}
-function lvOpen(k){if(!last)return;if(k==='SL'&&(CFG.v||0)<9){result('wait','NOT READY YET','The office has to update its attendance link first (Invoice Book 2.27). Ask the office.');return}$('lvt').textContent=k==='SL'?'Ask for other leave':'Ask for '+k+(k==='CL'?' (casual leave)':' (medical leave)');k==='SL'?show('lvrw'):hide('lvrw');$('lvrs').value='';$('lvt').dataset.k=k;$('lvf').value=today();
+function lvOpen(k){if(!last)return;if(k==='SL'&&(CFG.v||0)<9){result('wait','NOT READY YET','The office has to update its attendance link first (Invoice Book 2.27). Ask the office.');return}$('lvt').textContent=k==='SL'?'Ask for other leave':'Ask for '+k+(k==='CL'?' (casual leave)':' (medical leave)');k==='SL'?show('lvrw'):hide('lvrw');$('lvrs').value='';$('lvt').dataset.k=k;lvBal();$('lvf').value=today();
  $('lvn').innerHTML=Array.from({length:15},(_,i)=>`<option>${i+1}</option>`).join('');show('lv')}
 async function lvSave(){const k=$('lvt').dataset.k,rs=$('lvrs').value.trim();if(k==='SL'&&!rs){$('lvrs').focus();$('lvrs').style.borderColor='#c0262d';return}hide('lv');await scan(last.tok,{lv:k,rs:k==='SL'?rs:'',from:$('lvf').value||today(),n:+$('lvn').value||1,undo:last.day===$('lvf').value?last.id:''})}
 // in-app camera scanner (for any card, old or new)
@@ -127,7 +127,11 @@ async function camStart(){try{camS=await navigator.mediaDevices.getUserMedia({vi
    $('camt').textContent='This QR is not an ID card.'}}finally{busy=false}};tick()}
 async function camTorch(){if(!camTr)return;camTo=!camTo;try{await camTr.applyConstraints({advanced:[{torch:camTo}]})}catch(e){}}
 async function camZoom(){if(!camTr)return;try{const c=camTr.getCapabilities(),st=[c.zoom.min||1,Math.min(2,c.zoom.max),Math.min(3,c.zoom.max)];camZ=(camZ+1)%st.length;await camTr.applyConstraints({advanced:[{zoom:st[camZ]}]});$('zoomb').textContent='🔍 Zoom '+(+st[camZ]).toFixed(1)+'×'}catch(e){}}
-let camMode='';
+let camMode='',LBAL='';
+// balance on the leave form: last known one at once, then fresh from the office when online
+async function lvBal(){const el=$('lvbal');el.innerHTML=LBAL?balHtml(LBAL.split('\n')[0]):'Checking your CL / ML balance…';if(!navigator.onLine){if(!LBAL)el.textContent='No internet – your CL / ML balance shows when the phone is online.';return}
+ try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),t:last.tok,at:new Date().toISOString(),dev,lv:'BAL'}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];
+  if(x&&x.bal){LBAL=x.bal;el.innerHTML=balHtml(x.bal.split('\n')[0])}else if(!LBAL)el.textContent='The office has not sent your leave balance yet (the office must update its attendance link).'}catch(e){if(!LBAL)el.textContent='Could not get your balance now.'}}
 // "CL left this year: 9 of 12" -> two boxes: taken / left
 function balHtml(b){b=String(b||'');const L=b.split('\n'),m=[...(L[0]||'').matchAll(/(CL|ML) left this year: (-?\d+) of (\d+)/g)];if(!m.length)return esc(b);
  const box=([,k,l,q])=>{const left=Math.max(0,+l),tk=Math.max(0,+q-+l);return `<div class="lvb"><b>${k}</b> <span class="muted">${k==='CL'?'casual':'medical'} leave this year</span><div class="lvn"><span>Taken <b>${tk}</b></span><span>Left <b class="${left?'ok':'bad'}">${left}</b></span><span class="muted">of ${q}</span></div></div>`};
