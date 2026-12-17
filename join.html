@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joining form</title><meta name="theme-color" content="#1f4e8c"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2f7;color:#1b2430}
+header{background:#1f4e8c;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header img{width:34px;height:34px;border-radius:8px}
+header b{font-size:19px}header small{display:block;opacity:.85;font-size:13px}
+main{padding:14px;max-width:560px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:8px}.n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#1f4e8c;color:#fff;font-size:14px;align-items:center;justify-content:center;flex:none}
+.done .n{background:#0d7a3a}
+label{display:block;font-size:14px;color:#4a5869;margin:10px 0 3px}label.ck{display:flex;gap:10px;align-items:flex-start;color:#1b2430;font-size:15px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10px;width:100%;background:#fff}input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;width:100%;margin-top:10px;background:#1f4e8c;color:#fff}
+button.g{background:#e4e9f1;color:#1b2430}button:disabled{opacity:.5}
+.muted{color:#5d6b7c;font-size:14px}.req::after{content:' *';color:#c0262d}
+.doc{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #eef}.doc:first-child{border-top:0}
+.doc .th{width:64px;height:48px;border-radius:8px;background:#eef2f7 center/cover no-repeat;flex:none;border:1px solid #d5dde8}
+.doc .tx{flex:1;min-width:0}.doc .tx b{display:block;font-size:15px}.doc button{width:auto;margin:0;padding:9px 12px;font-size:14px}
+#selfv{display:block;width:150px;height:200px;border-radius:10px;object-fit:cover;margin:10px auto 0;background:#eef2f7}
+.big{font-size:26px;font-weight:800}.ok{color:#0d7a3a}.bad{color:#c0262d}.wait{color:#9a6400}
+.res{text-align:center;border:3px solid #ccd}.res.ok{border-color:#0d7a3a;background:#ecfaf1}.res.bad{border-color:#c0262d;background:#fdeeee}.res.wait{border-color:#e0a100;background:#fff8e6}
+#cam{position:fixed;inset:0;z-index:9;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:14px}
+#cam video{width:100%;max-height:70vh;border-radius:12px;background:#000;object-fit:cover;transform:scaleX(-1)}
+#oval{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:4px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
+.bar{height:8px;background:#e4e9f1;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#1f4e8c;width:0}
+.hide{display:none!important}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><b>Joining form</b><small id="co">Employee details for the office</small></div></header>
+<main>
+ <div id="msg" class="card res hide"><div id="mt" class="big"></div><div id="md" style="margin-top:6px"></div></div>
+ <div id="form" class="hide">
+  <div class="card"><p style="margin:0" id="hi">Please fill in your details. The office will check them with your original documents and then issue your ID card.</p>
+   <p class="muted" style="margin:8px 0 0">Keep ready: masked Aadhaar card, PAN card, bank passbook or cancelled cheque. Fields marked * are needed.</p></div>
+
+  <div class="card" id="s1"><h2><span class="n">1</span>Live photo for your ID card</h2>
+   <p class="muted" style="margin:4px 0 0">Face the camera in good light, plain background, no cap or dark glasses. You will be asked to blink (a printed photo cannot blink).</p>
+   <img id="selfv" alt="" class="hide"><div id="selft" class="muted" style="text-align:center;margin-top:6px"></div>
+   <button id="selfb" onclick="selfie()">📸 Take my photo</button></div>
+
+  <div class="card" id="s2"><h2><span class="n">2</span>Your details</h2>
+   <label class="req">Full name (as on Aadhaar)</label><input id="f_name" autocomplete="name">
+   <label>Father's / Husband's name</label><input id="f_fat">
+   <div class="row"><div><label class="req">Date of birth</label><input id="f_dob" type="date"></div><div><label>Gender</label><select id="f_gen"><option value="">–</option><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select></div></div>
+   <div class="row"><div><label>Blood group</label><select id="f_blood"><option></option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div><label class="req">Mobile</label><input id="f_mob" inputmode="tel" maxlength="13"></div></div>
+   <label>Email</label><input id="f_email" type="email" autocomplete="email">
+   <label class="req">Present address</label><textarea id="f_addr" rows="2"></textarea>
+   <label class="ck"><input type="checkbox" id="f_same" checked onchange="$('f_paddr').classList.toggle('hide',this.checked)"> Permanent address is the same</label><textarea id="f_paddr" rows="2" class="hide" placeholder="Permanent address"></textarea>
+   <label class="req">Emergency contact</label><div class="row"><input id="f_ename" placeholder="Name"><input id="f_erel" placeholder="Relation"></div><input id="f_emob" inputmode="tel" placeholder="Phone" style="margin-top:8px">
+   <label>Highest qualification</label><input id="f_qual" placeholder="e.g. B.Com, ITI, 12th"></div>
+
+  <div class="card" id="s3"><h2><span class="n">3</span>ID and bank details</h2>
+   <div class="row"><div><label class="req">Aadhaar – last 4 digits</label><input id="f_ad4" inputmode="numeric" maxlength="4"></div><div><label>PAN number</label><input id="f_pan" maxlength="10" style="text-transform:uppercase"></div></div>
+   <p class="muted" style="margin:6px 0 0">Only the last 4 digits of Aadhaar are kept. Please upload a <b>masked Aadhaar</b> (download from myaadhaar.uidai.gov.in) or cover the first 8 digits.</p>
+   <div class="row"><div><label>Bank name</label><input id="f_bank"></div><div><label>IFSC</label><input id="f_ifsc" maxlength="11" style="text-transform:uppercase"></div></div>
+   <label>Bank account – last 4 digits</label><input id="f_ac4" inputmode="numeric" maxlength="4"></div>
+
+  <div class="card" id="s4"><h2><span class="n">4</span>Documents (photos)</h2><p class="muted" style="margin:4px 0 0">Take a clear photo of each document, flat, in good light, all four corners visible.</p><div id="docs"></div></div>
+
+  <div class="card"><label class="ck"><input type="checkbox" id="f_ok"> I confirm that these details are true. I agree that the office keeps these documents to verify my identity for employment.</label>
+   <button id="sendb" onclick="send()">Send to the office</button><div class="bar hide" id="pb"><i id="pbi"></i></div><div id="st" class="muted" style="margin-top:8px"></div></div>
+ </div>
+ <p class="muted" style="text-align:center">Your details go only to the office's own Google Drive.<br>Joining form 2.26.0</p>
+</main>
+<div id="cam" class="hide"><div style="position:relative"><video id="vid" playsinline muted></video><div id="oval"></div></div><p id="camt" style="text-align:center;font-size:20px;font-weight:700">Starting camera…</p><button class="g" onclick="camStop(1)">Cancel</button></div>
+<canvas id="cv" class="hide"></canvas>
+<script>
+const $=id=>document.getElementById(id),show=id=>$(id).classList.remove('hide'),hide=id=>$(id).classList.add('hide');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const H=Object.fromEntries(location.hash.slice(1).split('&').map(x=>x.split('=').map(decodeURIComponent)).filter(x=>x[0]));
+const SID=String(H.s||'').replace(/[^\w-]/g,''),INV=String(H.i||'').replace(/[^\w]/g,''),URL0='https://script.google.com/macros/s/'+SID+'/exec';
+const dev=(()=>{let d=localStorage.ibDev;if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.ibDev=d}return d})();
+const DOCS=[['idf','Aadhaar – front (masked)',1],['idb','Aadhaar – back',0],['pan','PAN card',0],['bank','Bank passbook / cancelled cheque',0],['oth','Other (certificate, experience letter)',0]];
+const IMG={},F=['name','fat','dob','gen','blood','mob','email','addr','paddr','ename','erel','emob','qual','ad4','pan','bank','ifsc','ac4'];
+let INFO={},SELF=null,camS=null;
+function msg(cls,t,d){const m=$('msg');m.className='card res '+cls;$('mt').textContent=t;$('mt').className='big '+cls;$('md').innerHTML=d;show('msg');scrollTo(0,0)}
+function drawDocs(){$('docs').innerHTML=DOCS.map(([k,n,r])=>{const has=IMG[k]||(INFO.has||[]).includes(k);return `<div class="doc"><div class="th" style="${IMG[k]?`background-image:url(${IMG[k]})`:''}">${!IMG[k]&&has?'<span style="font-size:11px;padding:4px;display:block">sent before</span>':''}</div><div class="tx"><b class="${r?'req':''}">${n}</b><span class="muted">${IMG[k]?'Ready':has?'Already sent – add again only to replace':'Not added'}</span></div><label style="margin:0"><input type="file" accept="image/*" class="hide" onchange="pick(this,'${k}')"><span style="display:inline-block;background:#e4e9f1;border-radius:10px;padding:9px 12px;font-weight:700;color:#1b2430">${IMG[k]?'Change':'📷 Add'}</span></label></div>`}).join('')}
+// shrink a photo to a JPEG data URL (documents: long side 1600 px)
+function shrink(src,max,q){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',q);for(let qq=q-.1;u.length>800000&&qq>.3;qq-=.1)u=c.toDataURL('image/jpeg',qq);res(u)};im.onerror=rej;im.src=src})}
+async function pick(el,k){const f=el.files[0];if(!f)return;const u=URL.createObjectURL(f);try{IMG[k]=await shrink(u,1600,.75)}catch(e){alert('This photo could not be read. Try another photo.')}URL.revokeObjectURL(u);drawDocs();draft()}
+// ---- live selfie: blink check, then automatic crop around the face (3 : 4, like a passport photo)
+let FA=null;
+function faLoad(){if(FA)return FA;FA=new Promise((res,rej)=>{if(window.faceapi)return res();const sc=document.createElement('script');sc.src='face-api.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})
+ .then(async()=>{for(const b of ['webgl','cpu']){try{if(await faceapi.tf.setBackend(b)){await faceapi.tf.ready();break}}catch(e){}}})
+ .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri('models'),faceapi.nets.faceLandmark68Net.loadFromUri('models')])).catch(e=>{FA=null;throw e});return FA}
+const ear=P=>{const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);return (d(P[1],P[5])+d(P[2],P[4]))/(2*d(P[0],P[3])||1)};
+function camStop(cancel){if(camS)camS.getTracks().forEach(t=>t.stop());camS=null;$('vid').srcObject=null;hide('cam');if(cancel)camS=null}
+async function selfie(){const v=$('vid');try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false})}catch(e){return alert('The camera could not be opened. Allow the camera for this page in the browser settings.')}
+ show('cam');$('camt').textContent='Keep your face inside the oval';v.srcObject=camS;await v.play();let ok=false,lk=-1;try{await Promise.race([faLoad(),sleep(8000).then(()=>{throw 0})]);ok=true}catch(e){}
+ if(ok){const opt=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.4});let top=0,shut=false,seen=0;const t0=Date.now();$('camt').textContent='Look at the camera and BLINK your eyes';
+  while(camS&&Date.now()-t0<15000){const r=await faceapi.detectSingleFace(v,opt).withFaceLandmarks();if(r){seen++;const L=r.landmarks.positions,e=(ear(L.slice(36,42))+ear(L.slice(42,48)))/2;
+    if(!shut){top=Math.max(top*.97,e);if(top>.2&&e<top*.7){shut=true;$('camt').textContent='Good – now keep still and smile'}}else if(e>top*.85){lk=1;break}}
+   else if(Date.now()-t0>4000&&!seen)$('camt').textContent='Bring your face in front of the camera';await sleep(40)}
+  if(!camS)return;if(lk!==1)lk=0;await sleep(700)}else{$('camt').textContent='Taking your photo… keep still';await sleep(1800)}
+ if(!camS)return;const c=$('cv'),W=v.videoWidth,Hh=v.videoHeight,k=Math.min(1,1280/Math.max(W,Hh));c.width=Math.round(W*k);c.height=Math.round(Hh*k);const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);g.setTransform(1,0,0,1,0,0);camStop();
+ const full=c.toDataURL('image/jpeg',.82);let box=null;if(ok){try{for(const z of [224,160,320,416]){const r=await faceapi.detectSingleFace(c,new faceapi.TinyFaceDetectorOptions({inputSize:z,scoreThreshold:.3}));if(r&&(!box||r.score>box.s)){box=r.box;box.s=r.score}if(box&&box.s>.6)break}}catch(e){}}
+ // crop: face about half the photo height, eyes in the upper part, 3 : 4
+ let ch,cw,cx,cy;if(box){ch=box.height/.5;cw=ch*.75;cx=box.x+box.width/2-cw/2;cy=box.y-ch*.22}else{ch=c.height*.9;cw=ch*.75;cx=(c.width-cw)/2;cy=c.height*.05}
+ const o=document.createElement('canvas');o.width=600;o.height=800;const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,600,800);og.drawImage(c,cx,cy,cw,ch,0,0,600,800);
+ SELF={ph:o.toDataURL('image/jpeg',.86),ph0:full,lk,face:!!box};$('selfv').src=SELF.ph;show('selfv');$('selfb').textContent='📸 Take again';$('s1').classList.add('done');
+ $('selft').innerHTML=(lk===1?'<span class="ok">✔ Blink check passed</span>':lk===0?'<span class="wait">Blink not seen – you can take it again</span>':'')+(box?'':'<br><span class="wait">Face not found clearly – please take it again in better light</span>')}
+// ---- keep typed details on this phone until they are sent
+function val(k){const el=$('f_'+k);return el?el.value.trim():''}
+function draft(){const d={};F.forEach(k=>d[k]=val(k));d.same=$('f_same').checked;try{localStorage['ibJoin_'+INV]=JSON.stringify(d)}catch(e){}}
+function load(){let d={};try{d=JSON.parse(localStorage['ibJoin_'+INV]||'{}')}catch(e){}F.forEach(k=>{if(d[k]!=null&&$('f_'+k))$('f_'+k).value=d[k]});if(d.same===false){$('f_same').checked=false;show('f_paddr')}if(!val('name')&&INFO.n)$('f_name').value=INFO.n;if(!val('mob')&&INFO.m)$('f_mob').value=INFO.m}
+document.addEventListener('input',()=>{clearTimeout(window.__dt);window.__dt=setTimeout(draft,400)});
+async function send(){const f={};F.forEach(k=>f[k]=val(k));f.pan=f.pan.toUpperCase();f.ifsc=f.ifsc.toUpperCase();if($('f_same').checked)f.paddr='';const has=INFO.has||[],miss=[];
+ if(!SELF&&!has.includes('ph'))miss.push('live photo (step 1)');if(!f.name)miss.push('full name');if(!f.dob)miss.push('date of birth');if(!/^[6-9]\d{9}$/.test(f.mob.replace(/^(\+91|0)/,'')))miss.push('mobile (10 digits)');if(!f.addr)miss.push('present address');if(!f.ename||!f.emob)miss.push('emergency contact name and phone');
+ if(!/^\d{4}$/.test(f.ad4))miss.push('Aadhaar last 4 digits');if(f.pan&&!/^[A-Z]{5}\d{4}[A-Z]$/.test(f.pan))miss.push('PAN number (like ABCDE1234F)');if(f.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.ifsc))miss.push('IFSC (11 characters)');
+ DOCS.forEach(([k,n,r])=>{if(r&&!IMG[k]&&!has.includes(k))miss.push(n)});if(!$('f_ok').checked)miss.push('tick the confirmation box');if(miss.length)return alert('Please complete:\n• '+miss.join('\n• '));
+ if(!navigator.onLine)return alert('No internet. Your details are kept on this phone – send again when you have internet.');
+ const body={a:'join',i:INV,f,dev,...(SELF?{ph:SELF.ph,ph0:SELF.ph0,lk:SELF.lk}:{}),...IMG};$('sendb').disabled=true;show('pb');$('st').textContent='Sending… keep this page open.';
+ const r=await new Promise(res=>{const x=new XMLHttpRequest();x.open('POST',URL0);x.upload.onprogress=e=>{if(e.lengthComputable)$('pbi').style.width=Math.round(e.loaded/e.total*95)+'%'};x.onload=()=>{try{res(JSON.parse(x.responseText))}catch(e){res(null)}};x.onerror=()=>res(null);x.send(JSON.stringify(body))});
+ $('sendb').disabled=false;hide('pb');$('st').textContent='';if(!r)return alert('Not sent (internet problem). Your details are kept – press Send again.');
+ if(!r.ok)return msg('bad',r.t||'NOT SENT',esc(r.d||''));localStorage.removeItem('ibJoin_'+INV);hide('form');msg('ok','SENT ✔',esc(r.d||'')+'<br><br>Open this same link again to see if the office has approved it.')}
+(async()=>{if(!SID||!INV)return msg('bad','LINK NOT COMPLETE','Open the full joining link that the office sent you.');if(!navigator.onLine)return msg('wait','NO INTERNET','Connect to the internet and open the link again.');
+ try{INFO=await fetch(URL0+'?a=inv&i='+INV).then(x=>x.json())}catch(e){return msg('wait','NO ANSWER','Could not reach the office. Try again in a minute.')}
+ if(!INFO||!INFO.ok)return msg('bad',(INFO&&INFO.t)||'LINK NOT VALID',esc((INFO&&INFO.d)||'Ask the office for a new joining link.'));if(INFO.co)$('co').textContent=INFO.co;
+ if(INFO.st==='ok')return msg('ok','APPROVED ✔','Your details were verified by the office.'+(INFO.note?'<br>'+esc(INFO.note):'')+'<br>Collect your ID card from the office.');
+ if(INFO.st==='no')return msg('bad','NOT APPROVED',esc(INFO.note||'Please contact the office.'));
+ if(INFO.st==='new'){msg('wait','WAITING FOR THE OFFICE','Your details were received. The office will check them with your original documents.');show('form');$('hi').innerHTML='Need to change something? Edit and send again. Documents you sent before are kept unless you add a new photo.';}
+ else if(INFO.st==='more'){msg('wait','PLEASE CORRECT','The office asks: <b>'+esc(INFO.note||'')+'</b>');show('form');$('hi').textContent='Correct the details below and send again. Documents you sent before are kept unless you add a new photo.'}
+ else{show('form');$('hi').textContent=(INFO.n?'Hello '+INFO.n.split(' ')[0]+'. ':'')+(INFO.co?INFO.co+' asks you to fill in your joining details. ':'')+'The office will check them with your original documents and then issue your ID card.'}
+ load();drawDocs();faLoad().catch(()=>{})})();
+</script></body></html>
