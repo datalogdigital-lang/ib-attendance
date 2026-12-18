@@ -73,7 +73,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const H=Object.fromEntries(location.hash.slice(1).split('&').map(x=>x.split('=').map(decodeURIComponent)).filter(x=>x[0]));
 const SIDMAP={'AKfycbwxMyioK5SqpvIyQauLuOx1O4si8rU1_KItgzwHOIcfSyduZ-qN2B5YXFc8ietD63IzqA':'AKfycbznt2RBKGNpyI8Fuow3Vf6acK8KIxjy5AIo-_xMukIjsluc0ODl72yvJaIT_BtlKp5-hg'};const SID=(x=>SIDMAP[x]||x)(String(H.s||'').replace(/[^\w-]/g,'')),INV=String(H.i||'').replace(/[^\w]/g,''),URL0='https://script.google.com/macros/s/'+SID+'/exec';
 const dev=(()=>{let d=localStorage.ibDev;if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.ibDev=d}return d})();
-const DOCS=[['idf','Aadhaar – front (masked)',1],['idb','Aadhaar – back',0],['pan','PAN card',0],['bank','Bank passbook / cancelled cheque',0],['oth','Other (certificate, experience letter)',0]];
+const DOCS=[['idf','Aadhaar – front (masked)',1],['idb','Aadhaar – back',0],['pan','PAN card',0],['bank','Bank passbook / cancelled cheque',0],['edu','Highest education certificate / marksheet',0],['tech','Technical education certificate (ITI / diploma / degree / course)',0],['oth','Other (experience letter, etc.)',0]];
 const IMG={},F=['name','fat','dob','gen','blood','mob','email','addr','paddr','ename','erel','emob','qual','ad4','pan','bank','ifsc','ac4'];
 let INFO={},SELF=null,camS=null;
 function msg(cls,t,d){const m=$('msg');m.className='card res '+cls;$('mt').textContent=t;$('mt').className='big '+cls;$('md').innerHTML=d;show('msg');scrollTo(0,0)}
@@ -121,8 +121,10 @@ async function send(){const f={};F.forEach(k=>f[k]=val(k));f.pan=f.pan.toUpperCa
  if(!INFO||!INFO.ok)return msg('bad',(INFO&&INFO.t)||'LINK NOT VALID',esc((INFO&&INFO.d)||'Ask the office for a new joining link.'));if(INFO.co)$('co').textContent=INFO.co;
  if(INFO.st==='ok')return msg('ok','APPROVED ✔','Your details were verified by the office.'+(INFO.note?'<br>'+esc(INFO.note):'')+'<br>Collect your ID card from the office.');
  if(INFO.st==='no')return msg('bad','NOT APPROVED',esc(INFO.note||'Please contact the office.'));
+ const DL=INFO.exp?' <b>Please complete and send it by '+INFO.exp.split('-').reverse().join('-')+'.</b> After that date this link stops working.':'';
+ if(INFO.st==='new'&&INFO.lock)return msg('wait','WAITING FOR THE OFFICE','Your details were received. The office will check them with your original documents.');
  if(INFO.st==='new'){msg('wait','WAITING FOR THE OFFICE','Your details were received. The office will check them with your original documents.');show('form');$('hi').innerHTML='Need to change something? Edit and send again. Documents you sent before are kept unless you add a new photo.';}
- else if(INFO.st==='more'){msg('wait','PLEASE CORRECT','The office asks: <b>'+esc(INFO.note||'')+'</b>');show('form');$('hi').textContent='Correct the details below and send again. Documents you sent before are kept unless you add a new photo.'}
- else{show('form');$('hi').textContent=(INFO.n?'Hello '+INFO.n.split(' ')[0]+'. ':'')+(INFO.co?INFO.co+' asks you to fill in your joining details. ':'')+'The office will check them with your original documents and then issue your ID card.'}
+ else if(INFO.st==='more'){msg('wait','PLEASE CORRECT','The office asks: <b>'+esc(INFO.note||'')+'</b>');show('form');$('hi').innerHTML='Correct the details below and send again. Documents you sent before are kept unless you add a new photo.'+DL}
+ else{show('form');$('hi').innerHTML=esc((INFO.n?'Hello '+INFO.n.split(' ')[0]+'. ':'')+(INFO.co?INFO.co+' asks you to fill in your joining details. ':'')+'The office will check them with your original documents and then issue your ID card.')+DL}
  load();drawDocs();faLoad().catch(()=>{})})();
 </script></body></html>
