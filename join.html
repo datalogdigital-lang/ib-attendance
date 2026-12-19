@@ -53,6 +53,7 @@ button.g{background:#e4e9f1;color:#1b2430}button:disabled{opacity:.5}
 
   <div class="card" id="s3"><h2><span class="n">3</span>ID and bank details</h2>
    <div class="row"><div><label class="req">Aadhaar – last 4 digits</label><input id="f_ad4" inputmode="numeric" maxlength="4"></div><div><label>PAN number</label><input id="f_pan" maxlength="10" style="text-transform:uppercase"></div></div>
+   <label>Voter ID (EPIC) number</label><input id="f_epic" maxlength="20" style="text-transform:uppercase" placeholder="e.g. ABC1234567">
    <p class="muted" style="margin:6px 0 0">Only the last 4 digits of Aadhaar are kept. Please upload a <b>masked Aadhaar</b> (download from myaadhaar.uidai.gov.in) or cover the first 8 digits.</p>
    <div class="row"><div><label>Bank name</label><input id="f_bank"></div><div><label>IFSC</label><input id="f_ifsc" maxlength="11" style="text-transform:uppercase"></div></div>
    <label>Bank account – last 4 digits</label><input id="f_ac4" inputmode="numeric" maxlength="4"></div>
@@ -74,7 +75,7 @@ const H=Object.fromEntries(location.hash.slice(1).split('&').map(x=>x.split('=')
 const SIDMAP={'AKfycbwxMyioK5SqpvIyQauLuOx1O4si8rU1_KItgzwHOIcfSyduZ-qN2B5YXFc8ietD63IzqA':'AKfycbznt2RBKGNpyI8Fuow3Vf6acK8KIxjy5AIo-_xMukIjsluc0ODl72yvJaIT_BtlKp5-hg'};const SID=(x=>SIDMAP[x]||x)(String(H.s||'').replace(/[^\w-]/g,'')),INV=String(H.i||'').replace(/[^\w]/g,''),URL0='https://script.google.com/macros/s/'+SID+'/exec';
 const dev=(()=>{let d=localStorage.ibDev;if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.ibDev=d}return d})();
 const DOCS=[['idf','Aadhaar – front (masked)',1],['idb','Aadhaar – back',0],['pan','PAN card',0],['bank','Bank passbook / cancelled cheque',0],['edu','Highest education certificate / marksheet',0],['tech','Technical education certificate (ITI / diploma / degree / course)',0],['oth','Other (experience letter, etc.)',0]];
-const IMG={},F=['name','fat','dob','gen','blood','mob','email','addr','paddr','ename','erel','emob','qual','ad4','pan','bank','ifsc','ac4'];
+const IMG={},F=['name','fat','dob','gen','blood','mob','email','addr','paddr','ename','erel','emob','qual','ad4','pan','bank','ifsc','ac4','epic'];
 let INFO={},SELF=null,camS=null;
 function msg(cls,t,d){const m=$('msg');m.className='card res '+cls;$('mt').textContent=t;$('mt').className='big '+cls;$('md').innerHTML=d;show('msg');scrollTo(0,0)}
 function drawDocs(){$('docs').innerHTML=DOCS.map(([k,n,r])=>{const has=IMG[k]||(INFO.has||[]).includes(k);return `<div class="doc"><div class="th" style="${IMG[k]?`background-image:url(${IMG[k]})`:''}">${!IMG[k]&&has?'<span style="font-size:11px;padding:4px;display:block">sent before</span>':''}</div><div class="tx"><b class="${r?'req':''}">${n}</b><span class="muted">${IMG[k]?'Ready':has?'Already sent – add again only to replace':'Not added'}</span></div><label style="margin:0"><input type="file" accept="image/*" class="hide" onchange="pick(this,'${k}')"><span style="display:inline-block;background:#e4e9f1;border-radius:10px;padding:9px 12px;font-weight:700;color:#1b2430">${IMG[k]?'Change':'📷 Add'}</span></label></div>`}).join('')}
@@ -107,9 +108,9 @@ function val(k){const el=$('f_'+k);return el?el.value.trim():''}
 function draft(){const d={};F.forEach(k=>d[k]=val(k));d.same=$('f_same').checked;try{localStorage['ibJoin_'+INV]=JSON.stringify(d)}catch(e){}}
 function load(){let d={};try{d=JSON.parse(localStorage['ibJoin_'+INV]||'{}')}catch(e){}F.forEach(k=>{if(d[k]!=null&&$('f_'+k))$('f_'+k).value=d[k]});if(d.same===false){$('f_same').checked=false;show('f_paddr')}if(!val('name')&&INFO.n)$('f_name').value=INFO.n;if(!val('mob')&&INFO.m)$('f_mob').value=INFO.m}
 document.addEventListener('input',()=>{clearTimeout(window.__dt);window.__dt=setTimeout(draft,400)});
-async function send(){const f={};F.forEach(k=>f[k]=val(k));f.pan=f.pan.toUpperCase();f.ifsc=f.ifsc.toUpperCase();if($('f_same').checked)f.paddr='';const has=INFO.has||[],miss=[];
+async function send(){const f={};F.forEach(k=>f[k]=val(k));f.pan=f.pan.toUpperCase();f.epic=f.epic.toUpperCase().replace(/\s+/g,'');f.ifsc=f.ifsc.toUpperCase();if($('f_same').checked)f.paddr='';const has=INFO.has||[],miss=[];
  if(!SELF&&!has.includes('ph'))miss.push('live photo (step 1)');if(!f.name)miss.push('full name');if(!f.dob)miss.push('date of birth');if(!/^[6-9]\d{9}$/.test(f.mob.replace(/^(\+91|0)/,'')))miss.push('mobile (10 digits)');if(!f.addr)miss.push('present address');if(!f.ename||!f.emob)miss.push('emergency contact name and phone');
- if(!/^\d{4}$/.test(f.ad4))miss.push('Aadhaar last 4 digits');if(f.pan&&!/^[A-Z]{5}\d{4}[A-Z]$/.test(f.pan))miss.push('PAN number (like ABCDE1234F)');if(f.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.ifsc))miss.push('IFSC (11 characters)');
+ if(!/^\d{4}$/.test(f.ad4))miss.push('Aadhaar last 4 digits');if(f.pan&&!/^[A-Z]{5}\d{4}[A-Z]$/.test(f.pan))miss.push('PAN number (like ABCDE1234F)');if(f.epic&&!/^[A-Z]{3}\d{7}$/.test(f.epic)&&!/^[A-Z]{2}\/\d{2}\/\d{2,3}\/\d{5,7}$/.test(f.epic))miss.push('Voter ID (EPIC) number (like ABC1234567, as printed on your voter card)');if(f.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.ifsc))miss.push('IFSC (11 characters)');
  DOCS.forEach(([k,n,r])=>{if(r&&!IMG[k]&&!has.includes(k))miss.push(n)});if(!$('f_ok').checked)miss.push('tick the confirmation box');if(miss.length)return alert('Please complete:\n• '+miss.join('\n• '));
  if(!navigator.onLine)return alert('No internet. Your details are kept on this phone – send again when you have internet.');
  const body={a:'join',i:INV,f,dev,...(SELF?{ph:SELF.ph,ph0:SELF.ph0,lk:SELF.lk}:{}),...IMG};$('sendb').disabled=true;show('pb');$('st').textContent='Sending… keep this page open.';
