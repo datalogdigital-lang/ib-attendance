@@ -4,6 +4,7 @@
 <title>IB Attendance</title><meta name="theme-color" content="#1f4e8c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
+#gw{display:flex;gap:12px;align-items:center;margin:12px 0 4px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#fff7e0,#ffe9f0);color:#3a2a10;text-align:left}#gw .gp{flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;background:radial-gradient(circle at 30% 30%,#fff,#ffd27a);box-shadow:0 3px 10px rgba(0,0,0,.12);animation:gpop .5s ease-out}#gw b{display:block;font-size:17px;margin-bottom:2px}#gw small{display:block;opacity:.8;margin-top:3px}#gw.hide{display:none}@keyframes gpop{0%{transform:scale(.3);opacity:0}80%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 *{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2f7;color:#1b2430}
 header{background:#1f4e8c;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header img{width:34px;height:34px;border-radius:8px}
 header b{font-size:19px}header small{display:block;opacity:.85;font-size:13px}
@@ -28,7 +29,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
 <main>
  <div id="setup" class="card hide"><b>First time on this phone</b>
   <p>Open the attendance link that the office gave you, or scan your ID card / the office's phone QR with the button below.</p></div>
- <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="rb" class="bal hide"></div><button id="fxb" class="hide" style="background:#b26a00" onclick="faceRetry()">📸 Retake face photo</button>
+ <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="gw" class="hide"></div><div id="rb" class="bal hide"></div><button id="fxb" class="hide" style="background:#b26a00" onclick="faceRetry()">📸 Retake face photo</button>
   <div id="lvb" class="hide"><p class="muted" style="margin:10px 0 0">Need leave? Ask the office:</p>
    <div class="row"><button class="g s" onclick="lvOpen('CL')">Ask for CL</button><button class="g s" onclick="lvOpen('ML')">Ask for ML</button></div><button class="g s" style="width:100%" onclick="lvOpen('SL')">Ask for other leave (write the reason)</button></div></div>
  <div id="lv" class="card hide"><b id="lvt">Leave</b><div id="lvbal" class="bal" style="margin-top:8px">Checking your CL / ML balance…</div>
@@ -41,7 +42,7 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.24.2</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.25.0</p>
 </main>
 <canvas id="cv" class="hide"></canvas>
 <script src="idb.js"></script><script src="jsQR.js"></script>
@@ -61,7 +62,7 @@ const SIDMAP={'AKfycbwxMyioK5SqpvIyQauLuOx1O4si8rU1_KItgzwHOIcfSyduZ-qN2B5YXFc8i
 async function setSid(s){s=smap(s);if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
 async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co();if(CFG.self)faLoad().catch(()=>{})}}catch(e){}}
 function co(){if(CFG.co)$('co').textContent=CFG.co}
-function result(cls,t,d,x,b){show('res');hide('fxb');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';if(b)LBAL=b;$('rb').innerHTML=balHtml(b);b?show('rb'):hide('rb')}
+function result(cls,t,d,x,b){show('res');hide('fxb');hide('gw');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';if(b)LBAL=b;$('rb').innerHTML=balHtml(b);b?show('rb'):hide('rb')}
 function gps(){return new Promise(r=>{if(!navigator.geolocation)return r(null);let done=0;const f=v=>{if(!done){done=1;r(v)}};setTimeout(()=>f(null),9000);
  navigator.geolocation.getCurrentPosition(p=>f({la:p.coords.latitude,lo:p.coords.longitude,ac:Math.round(p.coords.accuracy)}),()=>f(null),{enableHighAccuracy:true,timeout:8500,maximumAge:120000})})}
 // ---- face: blink check (a printed photo cannot blink), then photo + face code. Works offline once the files are on the phone.
@@ -103,8 +104,20 @@ async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the 
  if((await IBA.all()).some(q=>q.id===s.id))await IBA.put(s);sendNow()}
 async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet now. Scans will be sent by themselves later.');regSync();return drawHist()}
  const r=await IBA.flush();if(r&&r.cfg){CFG=r.cfg;co()}
- if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?(x.fx?'wait':'ok'):x.dup?'wait':'bad',x.t,x.d,'',x.bal);if(x.fx&&last.fx<2)show('fxb');if(x.ok&&x.k==='lv')hide('lvb')}}
+ if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?(x.fx?'wait':'ok'):x.dup?'wait':'bad',x.t,x.d,'',x.bal);greet(x);if(x.fx&&last.fx<2)show('fxb');if(x.ok&&x.k==='lv')hide('lvb')}}
  if(!r)regSync();drawHist()}
+const FEST={'12-25':['🎄','Merry Christmas!'],'01-01':['🎉','Happy New Year!'],'01-12':['🙏','Swami Vivekananda Jayanti'],'01-23':['🇮🇳','Netaji Jayanti – Jai Hind!'],'01-26':['🇮🇳','Happy Republic Day!'],'08-15':['🇮🇳','Happy Independence Day!'],'10-02':['🕊️','Gandhi Jayanti'],'12-31':['✨','Last day of the year – thank you for this year!'],
+'2027-02-11':['📚','Happy Saraswati Puja!'],'2027-03-10':['🌙','Eid Mubarak!'],'2027-03-22':['🎨','Happy Dol Jatra!'],'2027-03-23':['🎨','Happy Holi!'],'2027-04-15':['🌼','Shubho Noboborsho! Happy Bengali New Year'],'2027-05-17':['🌙','Eid Mubarak!'],'2027-05-20':['🪷','Happy Buddha Purnima'],'2027-07-05':['🛕','Happy Rath Yatra!'],'2027-08-17':['🎗️','Happy Raksha Bandhan!'],'2027-08-25':['🪈','Happy Janmashtami!'],'2027-09-17':['🛠️','Happy Viswakarma Puja!'],'2027-09-29':['🙏','Shubho Mahalaya'],
+'2027-10-05':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-06':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-07':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-08':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-09':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-10':['🙏','Shubho Bijoya!'],'2027-10-11':['🙏','Shubho Bijoya!'],'2027-10-15':['🪷','Happy Lakshmi Puja'],'2027-10-28':['🪔','Happy Kali Puja & Diwali!'],'2027-10-29':['🪔','Happy Diwali!'],'2027-10-31':['🌸','Happy Bhai Phonta!'],'2027-11-04':['🌅','Happy Chhath Puja!']};
+function greet(x){try{if(!x||!x.ok||(x.k!=='in'&&x.k!=='out'))return;const e=x.e||{},nm=String(e.name||'').trim().split(/\s+/)[0]||'',d=new Date(),ds=today(),md=ds.slice(5),h=d.getHours();
+ let pic,big,sub;const f=FEST[ds]||FEST[md],bd=e.bd&&e.bd===md,yrs=e.wa&&e.wa.slice(5)===md?(+ds.slice(0,4))-(+e.wa.slice(0,4)):0;
+ if(bd){pic='🎂';big='Happy Birthday'+(nm?', '+nm:'')+'!';sub='Wishing you a wonderful year ahead from all of us.'}
+ else if(yrs>0){pic='🏆';big='Happy work anniversary'+(nm?', '+nm:'')+'!';sub=yrs+' year'+(yrs>1?'s':'')+' with us. Thank you!'}
+ else if(f){pic=f[0];big=f[1];sub=x.k==='in'?'Have a lovely day'+(nm?', '+nm:'')+'.':'Thank you for coming in today. Enjoy the celebrations!'}
+ else if(x.k==='in'){const M=[['🌅','Good morning'],['☀️','Good afternoon'],['🌆','Good evening']][h<12?0:h<16?1:2],W=['Have a great day!','You are doing great work. Have a good day!','Wishing you a productive day!','Stay positive and have a wonderful day!','Smile – it is going to be a good day!'];pic=M[0];big=M[1]+(nm?', '+nm:'')+'!';sub=W[d.getDate()%W.length]}
+ else{const W=['Thank you for your hard work today.','Great job today – rest well.','Thanks for today. See you tomorrow!'];pic=h>=19?'🌙':'🙏';big=(nm?'Well done, '+nm:'Well done')+'!';sub=W[d.getDate()%W.length]+' Get home safely.'}
+ if(d.getDay()===6&&x.k==='out'&&!bd&&!f)sub+=' Enjoy your weekend!';
+ $('gw').innerHTML='<div class="gp">'+pic+'</div><div><b>'+esc(big)+'</b>'+esc(sub)+'</div>';show('gw')}catch(err){}}
 function alertBox(m){$('qinfo').textContent=m}
 async function regSync(){try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ib-send')}catch(e){}}
 function lvOpen(k){if(!last)return;if(k==='SL'&&(CFG.v||0)<9){result('wait','NOT READY YET','The office has to update its attendance link first (Invoice Book 2.27). Ask the office.');return}$('lvt').textContent=k==='SL'?'Ask for other leave':'Ask for '+k+(k==='CL'?' (casual leave)':' (medical leave)');k==='SL'?show('lvrw'):hide('lvrw');$('lvrs').value='';$('lvt').dataset.k=k;lvBal();$('lvf').value=today();
