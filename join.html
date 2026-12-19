@@ -27,6 +27,13 @@ button.g{background:#e4e9f1;color:#1b2430}button:disabled{opacity:.5}
 #oval{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:4px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
 .bar{height:8px;background:#e4e9f1;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#1f4e8c;width:0}
 .hide{display:none!important}
+#crop{position:fixed;inset:0;z-index:10;background:#111;display:flex;flex-direction:column;color:#fff}
+#crop .cw{flex:1;position:relative;overflow:hidden;touch-action:none}#crop canvas{position:absolute;left:0;top:0}
+#cbox{position:absolute;border:2px solid #2ecc71;box-shadow:0 0 0 4000px rgba(0,0,0,.55);touch-action:none}
+#cbox i{position:absolute;width:30px;height:30px;border:4px solid #2ecc71;background:rgba(46,204,113,.25);border-radius:50%;touch-action:none}
+#cbox i[data-h=tl]{left:-17px;top:-17px}#cbox i[data-h=tr]{right:-17px;top:-17px}#cbox i[data-h=bl]{left:-17px;bottom:-17px}#cbox i[data-h=br]{right:-17px;bottom:-17px}
+#crop .cb{display:flex;gap:8px;padding:10px;flex-wrap:wrap}#crop .cb button{flex:1;margin:0;min-width:70px;padding:12px 6px;font-size:15px}
+#crop .ct{padding:10px 12px 0;font-size:15px}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>Joining form</b><small id="co">Employee details for the office</small></div></header>
 <main>
@@ -65,6 +72,9 @@ button.g{background:#e4e9f1;color:#1b2430}button:disabled{opacity:.5}
  </div>
  <p class="muted" style="text-align:center">Your details go only to the office's own Google Drive.<br>Joining form 2.26.0</p>
 </main>
+<div id="crop" class="hide"><div class="ct" id="ctt">Move the green corners to the edges of the document.</div><div class="cw" id="cw"><canvas id="cc"></canvas><div id="cbox"><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div></div>
+<div class="cb"><button type="button" style="background:#444" onclick="cropRot()">⟳ Turn</button><button type="button" style="background:#444" onclick="cropAuto()">✨ Auto</button><button type="button" style="background:#444" onclick="cropFull()">Full photo</button></div>
+<div class="cb" style="padding-top:0"><button type="button" style="background:#666" onclick="cropDone(0)">Cancel</button><button type="button" onclick="cropDone(1)">✔ Use this</button></div></div>
 <div id="cam" class="hide"><div style="position:relative"><video id="vid" playsinline muted></video><div id="oval"></div></div><p id="camt" style="text-align:center;font-size:20px;font-weight:700">Starting camera…</p><button class="g" onclick="camStop(1)">Cancel</button></div>
 <canvas id="cv" class="hide"></canvas>
 <script>
@@ -74,14 +84,46 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const H=Object.fromEntries(location.hash.slice(1).split('&').map(x=>x.split('=').map(decodeURIComponent)).filter(x=>x[0]));
 const SIDMAP={'AKfycbwxMyioK5SqpvIyQauLuOx1O4si8rU1_KItgzwHOIcfSyduZ-qN2B5YXFc8ietD63IzqA':'AKfycbznt2RBKGNpyI8Fuow3Vf6acK8KIxjy5AIo-_xMukIjsluc0ODl72yvJaIT_BtlKp5-hg'};const SID=(x=>SIDMAP[x]||x)(String(H.s||'').replace(/[^\w-]/g,'')),INV=String(H.i||'').replace(/[^\w]/g,''),URL0='https://script.google.com/macros/s/'+SID+'/exec';
 const dev=(()=>{let d=localStorage.ibDev;if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.ibDev=d}return d})();
-const DOCS=[['idf','Aadhaar – front (masked)',1],['idb','Aadhaar – back',0],['pan','PAN card',0],['bank','Bank passbook / cancelled cheque',0],['edu','Highest education certificate / marksheet',0],['tech','Technical education certificate (ITI / diploma / degree / course)',0],['oth','Other (experience letter, etc.)',0]];
+const DOCS=[['idf','Aadhaar – front (masked)',1],['idb','Aadhaar – back',0],['pan','PAN card',0],['vid','Voter ID card (EPIC) – front',0],['bank','Bank passbook / cancelled cheque',0],['edu','Highest education certificate / marksheet',0],['tech','Technical education certificate (ITI / diploma / degree / course)',0],['oth','Other (experience letter, etc.)',0]];
 const IMG={},F=['name','fat','dob','gen','blood','mob','email','addr','paddr','ename','erel','emob','qual','ad4','pan','bank','ifsc','ac4','epic'];
 let INFO={},SELF=null,camS=null;
 function msg(cls,t,d){const m=$('msg');m.className='card res '+cls;$('mt').textContent=t;$('mt').className='big '+cls;$('md').innerHTML=d;show('msg');scrollTo(0,0)}
-function drawDocs(){$('docs').innerHTML=DOCS.map(([k,n,r])=>{const has=IMG[k]||(INFO.has||[]).includes(k);return `<div class="doc"><div class="th" style="${IMG[k]?`background-image:url(${IMG[k]})`:''}">${!IMG[k]&&has?'<span style="font-size:11px;padding:4px;display:block">sent before</span>':''}</div><div class="tx"><b class="${r?'req':''}">${n}</b><span class="muted">${IMG[k]?'Ready':has?'Already sent – add again only to replace':'Not added'}</span></div><label style="margin:0"><input type="file" accept="image/*" class="hide" onchange="pick(this,'${k}')"><span style="display:inline-block;background:#e4e9f1;border-radius:10px;padding:9px 12px;font-weight:700;color:#1b2430">${IMG[k]?'Change':'📷 Add'}</span></label></div>`}).join('')}
+function drawDocs(){$('docs').innerHTML=DOCS.map(([k,n,r])=>{const has=IMG[k]||(INFO.has||[]).includes(k);return `<div class="doc"><div class="th" ${IMG[k]?`onclick="recrop('${k}')" title="Tap to crop again"`:''} style="${IMG[k]?`background-image:url(${IMG[k]})`:''}">${!IMG[k]&&has?'<span style="font-size:11px;padding:4px;display:block">sent before</span>':''}</div><div class="tx"><b class="${r?'req':''}">${n}</b><span class="muted">${IMG[k]?'Ready – tap the picture to crop again':has?'Already sent – add again only to replace':'Not added'}</span></div><label style="margin:0"><input type="file" accept="image/*" class="hide" onchange="pick(this,'${k}')"><span style="display:inline-block;background:#e4e9f1;border-radius:10px;padding:9px 12px;font-weight:700;color:#1b2430">${IMG[k]?'Change':'📷 Add'}</span></label></div>`}).join('')}
 // shrink a photo to a JPEG data URL (documents: long side 1600 px)
 function shrink(src,max,q){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',q);for(let qq=q-.1;u.length>800000&&qq>.3;qq-=.1)u=c.toDataURL('image/jpeg',qq);res(u)};im.onerror=rej;im.src=src})}
-async function pick(el,k){const f=el.files[0];if(!f)return;const u=URL.createObjectURL(f);try{IMG[k]=await shrink(u,1600,.75)}catch(e){alert('This photo could not be read. Try another photo.')}URL.revokeObjectURL(u);drawDocs();draft()}
+// ---- document crop: find the document in the photo (it differs from the background around the border), let the person adjust
+let CR=null;
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+function toCanvas(im,max,rot){const k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas'),r=((rot||0)%4+4)%4;c.width=r%2?h:w;c.height=r%2?w:h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.translate(c.width/2,c.height/2);g.rotate(r*Math.PI/2);g.drawImage(im,-w/2,-h/2,w,h);return c}
+function docBox(c){const S=260,k=Math.min(1,S/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k)),t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.drawImage(c,0,0,w,h);const d=g.getImageData(0,0,w,h).data,N=w*h;
+ // background colour = median of the outer ring
+ const bw=Math.max(2,Math.round(Math.min(w,h)*.04)),R=[],G=[],B=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x>=bw&&x<w-bw&&y>=bw&&y<h-bw)continue;const i=(y*w+x)*4;R.push(d[i]);G.push(d[i+1]);B.push(d[i+2])}
+ const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]},br=med(R),bg=med(G),bb=med(B);
+ const D=new Float32Array(N);let mx=1;for(let j=0;j<N;j++){const i=j*4,v=Math.abs(d[i]-br)+Math.abs(d[i+1]-bg)+Math.abs(d[i+2]-bb);D[j]=v;if(v>mx)mx=v}
+ // Otsu threshold on the distance
+ const H=new Array(64).fill(0);for(let j=0;j<N;j++)H[Math.min(63,D[j]/mx*64|0)]++;let sum=0;for(let i=0;i<64;i++)sum+=i*H[i];let sB=0,wB=0,best=0,th=16;for(let i=0;i<64;i++){wB+=H[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*H[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=i}}
+ const T=Math.max((th+1)/64*mx,40),M=new Uint8Array(N);for(let j=0;j<N;j++)M[j]=D[j]>T?1:0;
+ // close small gaps (text, lines) then take the largest connected part
+ const M2=new Uint8Array(N),r=2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){let on=0;for(let dy=-r;dy<=r&&!on;dy++)for(let dx=-r;dx<=r;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<w&&yy<h&&M[yy*w+xx]){on=1;break}}M2[y*w+x]=on}
+ const L=new Int32Array(N).fill(-1),Q=new Int32Array(N);let bestA=0,bx=null;for(let s0=0;s0<N;s0++){if(!M2[s0]||L[s0]>=0)continue;let qh=0,qt=0;Q[qt++]=s0;L[s0]=s0;let a=0,x0=w,y0=h,x1=0,y1=0;while(qh<qt){const j=Q[qh++],x=j%w,y=j/w|0;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;const nb=[x>0?j-1:-1,x<w-1?j+1:-1,y>0?j-w:-1,y<h-1?j+w:-1];for(const n of nb)if(n>=0&&M2[n]&&L[n]<0){L[n]=s0;Q[qt++]=n}}if(a>bestA){bestA=a;bx=[x0,y0,x1+1,y1+1]}}
+ if(!bx)return null;const area=(bx[2]-bx[0])*(bx[3]-bx[1]);if(area<N*.12||area>N*.97)return null;
+ const pad=Math.round(Math.min(w,h)*.01);return [Math.max(0,bx[0]-pad)/w,Math.max(0,bx[1]-pad)/h,Math.min(w,bx[2]+pad)/w,Math.min(h,bx[3]+pad)/h]}
+function cropDraw(){const cw=$('cw'),c=CR.c,k=Math.min(cw.clientWidth/c.width,cw.clientHeight/c.height),W=c.width*k,H=c.height*k,cc=$('cc');cc.width=Math.round(W);cc.height=Math.round(H);cc.style.left=((cw.clientWidth-W)/2)+'px';cc.style.top=((cw.clientHeight-H)/2)+'px';cc.getContext('2d').drawImage(c,0,0,cc.width,cc.height);CR.k=k;CR.ox=(cw.clientWidth-W)/2;CR.oy=(cw.clientHeight-H)/2;CR.W=W;CR.H=H;cropBox()}
+function cropBox(){const b=CR.b,e=$('cbox');e.style.left=(CR.ox+b[0]*CR.W)+'px';e.style.top=(CR.oy+b[1]*CR.H)+'px';e.style.width=((b[2]-b[0])*CR.W)+'px';e.style.height=((b[3]-b[1])*CR.H)+'px'}
+function cropSet(){CR.c=toCanvas(CR.im,1600,CR.rot);const a=docBox(CR.c);CR.auto=!!a;CR.b=a||[0,0,1,1];$('ctt').textContent=a?'The document edges were found. Move the green corners if needed.':'Move the green corners to the edges of the document.';cropDraw()}
+function cropAuto(){const a=docBox(CR.c);CR.b=a||[0,0,1,1];if(!a)$('ctt').textContent='Could not find the edges – please move the corners. Tip: put the document on a dark table.';cropBox()}
+function cropFull(){CR.b=[0,0,1,1];cropBox()}
+function cropRot(){CR.rot=(CR.rot+1)%4;cropSet()}
+function cropOpen(src,k){return loadImg(src).then(im=>new Promise(res=>{CR={im,rot:0,k0:k,res};show('crop');document.body.style.overflow='hidden';cropSet()}))}
+function cropDone(use){if(!CR)return;hide('crop');document.body.style.overflow='';const C=CR;CR=null;if(!use)return C.res(null);const c=C.c,b=C.b,x=Math.round(b[0]*c.width),y=Math.round(b[1]*c.height),w=Math.max(20,Math.round((b[2]-b[0])*c.width)),h=Math.max(20,Math.round((b[3]-b[1])*c.height)),o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(c,x,y,w,h,0,0,w,h);let u=o.toDataURL('image/jpeg',.8);for(let q=.7;u.length>800000&&q>.3;q-=.1)u=o.toDataURL('image/jpeg',q);C.res(u)}
+(function(){let drag=null;const P=e=>{const r=$('cw').getBoundingClientRect();return [(e.clientX-r.left-CR.ox)/CR.W,(e.clientY-r.top-CR.oy)/CR.H]};
+ document.addEventListener('pointerdown',e=>{if(!CR)return;const h=e.target.dataset&&e.target.dataset.h;if(h||e.target.id==='cbox'){drag={h:h||'mv',p:P(e),b:CR.b.slice()};e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch(x){}}});
+ document.addEventListener('pointermove',e=>{if(!CR||!drag)return;const [x,y]=P(e),b=CR.b,m=.05,cl=v=>Math.max(0,Math.min(1,v));
+  if(drag.h==='mv'){const dx=x-drag.p[0],dy=y-drag.p[1],o=drag.b,w=o[2]-o[0],hh=o[3]-o[1],nx=Math.max(0,Math.min(1-w,o[0]+dx)),ny=Math.max(0,Math.min(1-hh,o[1]+dy));CR.b=[nx,ny,nx+w,ny+hh]}
+  else{if(drag.h[1]==='l')b[0]=Math.min(cl(x),b[2]-m);else b[2]=Math.max(cl(x),b[0]+m);if(drag.h[0]==='t')b[1]=Math.min(cl(y),b[3]-m);else b[3]=Math.max(cl(y),b[1]+m)}cropBox()});
+ document.addEventListener('pointerup',()=>{drag=null});addEventListener('resize',()=>{if(CR)cropDraw()})})();
+async function pick(el,k){const f=el.files[0];if(!f)return;const u=URL.createObjectURL(f);try{const r=await cropOpen(u,k);if(r)IMG[k]=r}catch(e){alert('This photo could not be read. Try another photo.')}URL.revokeObjectURL(u);el.value='';drawDocs();draft()}
+function recrop(k){if(!IMG[k])return;cropOpen(IMG[k],k).then(r=>{if(r){IMG[k]=r;drawDocs();draft()}})}
 // ---- live selfie: blink check, then automatic crop around the face (3 : 4, like a passport photo)
 let FA=null;
 function faLoad(){if(FA)return FA;FA=new Promise((res,rej)=>{if(window.faceapi)return res();const sc=document.createElement('script');sc.src='face-api.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})
