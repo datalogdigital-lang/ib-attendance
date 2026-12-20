@@ -25,7 +25,7 @@ button.g{background:#e4e9f1;color:#1b2430}button:disabled{opacity:.5}
 #cam{position:fixed;inset:0;z-index:9;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:14px}
 #cam video{width:100%;max-height:70vh;border-radius:12px;background:#000;object-fit:cover;transform:scaleX(-1)}
 #oval{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:4px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
-.bar{height:8px;background:#e4e9f1;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#1f4e8c;width:0}
+.bar{height:8px;background:#e4e9f1;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#1f4e8c;width:35%;animation:pbm 1.2s ease-in-out infinite}@keyframes pbm{0%{margin-left:-35%}100%{margin-left:100%}}
 .hide{display:none!important}
 #crop{position:fixed;inset:0;z-index:10;background:#111;display:flex;flex-direction:column;color:#fff}
 #crop .cw{flex:1;position:relative;overflow:hidden;touch-action:none}#crop canvas{position:absolute;left:0;top:0}
@@ -70,7 +70,7 @@ button.g{background:#e4e9f1;color:#1b2430}button:disabled{opacity:.5}
   <div class="card"><label class="ck"><input type="checkbox" id="f_ok"> I confirm that these details are true. I agree that the office keeps these documents to verify my identity for employment.</label>
    <button id="sendb" onclick="send()">Send to the office</button><div class="bar hide" id="pb"><i id="pbi"></i></div><div id="st" class="muted" style="margin-top:8px"></div></div>
  </div>
- <p class="muted" style="text-align:center">Your details go only to the office's own Google Drive.<br>Joining form 2.26.0</p>
+ <p class="muted" style="text-align:center">Your details go only to the office's own Google Drive.<br>Joining form 2.29.2</p>
 </main>
 <div id="crop" class="hide"><div class="ct" id="ctt">Move the green corners to the edges of the document.</div><div class="cw" id="cw"><canvas id="cc"></canvas><div id="cbox"><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div></div>
 <div class="cb"><button type="button" style="background:#444" onclick="cropRot()">⟳ Turn</button><button type="button" style="background:#444" onclick="cropAuto()">✨ Auto</button><button type="button" style="background:#444" onclick="cropFull()">Full photo</button></div>
@@ -156,8 +156,8 @@ async function send(){const f={};F.forEach(k=>f[k]=val(k));f.pan=f.pan.toUpperCa
  DOCS.forEach(([k,n,r])=>{if(r&&!IMG[k]&&!has.includes(k))miss.push(n)});if(!$('f_ok').checked)miss.push('tick the confirmation box');if(miss.length)return alert('Please complete:\n• '+miss.join('\n• '));
  if(!navigator.onLine)return alert('No internet. Your details are kept on this phone – send again when you have internet.');
  const body={a:'join',i:INV,f,dev,...(SELF?{ph:SELF.ph,ph0:SELF.ph0,lk:SELF.lk}:{}),...IMG};$('sendb').disabled=true;show('pb');$('st').textContent='Sending… keep this page open.';
- const r=await new Promise(res=>{const x=new XMLHttpRequest();x.open('POST',URL0);x.upload.onprogress=e=>{if(e.lengthComputable)$('pbi').style.width=Math.round(e.loaded/e.total*95)+'%'};x.onload=()=>{try{res(JSON.parse(x.responseText))}catch(e){res(null)}};x.onerror=()=>res(null);x.send(JSON.stringify(body))});
- $('sendb').disabled=false;hide('pb');$('st').textContent='';if(!r)return alert('Not sent (internet problem). Your details are kept – press Send again.');
+ let why='';const r=await fetch(URL0,{method:'POST',body:JSON.stringify(body)}).then(async x=>{const t=await x.text();try{return JSON.parse(t)}catch(e){why='The office Google script answered with an error ('+x.status+'). Please tell the office.';return null}}).catch(()=>null);
+ $('sendb').disabled=false;hide('pb');$('st').textContent='';if(!r)return alert(why||'Not sent (internet problem). Your details are kept – press Send again.');
  if(!r.ok)return msg('bad',r.t||'NOT SENT',esc(r.d||''));localStorage.removeItem('ibJoin_'+INV);hide('form');msg('ok','SENT ✔',esc(r.d||'')+'<br><br>Open this same link again to see if the office has approved it.')}
 (async()=>{if(!SID||!INV)return msg('bad','LINK NOT COMPLETE','Open the full joining link that the office sent you.');if(!navigator.onLine)return msg('wait','NO INTERNET','Connect to the internet and open the link again.');
  try{INFO=await fetch(URL0+'?a=inv&i='+INV).then(x=>x.json())}catch(e){return msg('wait','NO ANSWER','Could not reach the office. Try again in a minute.')}
