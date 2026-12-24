@@ -4,28 +4,45 @@
 <title>IB Attendance</title><meta name="theme-color" content="#1f4e8c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-#gw{display:flex;gap:12px;align-items:center;margin:12px 0 4px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#fff7e0,#ffe9f0);color:#3a2a10;text-align:left}#gw .gp{flex:none;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;background:radial-gradient(circle at 30% 30%,#fff,#ffd27a);box-shadow:0 3px 10px rgba(0,0,0,.12);animation:gpop .5s ease-out}#gw b{display:block;font-size:17px;margin-bottom:2px}#gw small{display:block;opacity:.8;margin-top:3px}#gw.hide{display:none}@keyframes gpop{0%{transform:scale(.3);opacity:0}80%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
-*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2f7;color:#1b2430}
-header{background:#1f4e8c;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header img{width:34px;height:34px;border-radius:8px}
-header b{font-size:19px}header small{display:block;opacity:.85;font-size:13px}
+:root{--b:#1f4e8c;--ink:#1b2333;--mu:#5d6679;--ln:#e3e7ef;--ok:#1b7f45;--am:#8f5600;--er:#b8242c}
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5fa;color:var(--ink);padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+header{background:var(--b);color:#fff;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+header b{font-size:21px;line-height:1.2}header small{display:block;opacity:.85;font-size:14px}
+#net{font-size:14px;font-weight:600;padding:4px 12px;border-radius:20px;margin-left:auto;background:#ffffff33;white-space:nowrap}#net.off{background:#ffe2a8;color:#5c3a00}
 main{padding:14px;max-width:520px;margin:auto}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
-.big{font-size:30px;font-weight:800;letter-spacing:.5px}.ok{color:#0d7a3a}.bad{color:#c0262d}.wait{color:#9a6400}
-.res{text-align:center;border:3px solid #ccd}.res.ok{border-color:#0d7a3a;background:#ecfaf1}.res.bad{border-color:#c0262d;background:#fdeeee}.res.wait{border-color:#e0a100;background:#fff8e6}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;width:100%;margin-top:8px;background:#1f4e8c;color:#fff}
-button.g{background:#e4e9f1;color:#1b2430}button.s{width:auto;padding:9px 12px;font-size:15px;margin:4px 4px 0 0}
-#cam.face #qbox{display:none}#cam.face video{transform:scaleX(-1);max-height:70vh}#cam.face button{display:none}#cam.face{position:fixed;inset:0;z-index:9;margin:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;background:#fff}
+.card{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:16px 18px;margin-bottom:12px}.card>b:first-child{font-size:18px}
+.big{font-size:27px;font-weight:800;letter-spacing:.3px}.ok{color:var(--ok)}.bad{color:var(--er)}.wait{color:var(--am)}
+.res{text-align:center;border:2px solid #ccd}.res.ok{border-color:var(--ok);background:#ecf7f0}.res.bad{border-color:var(--er);background:#fdeeee}.res.wait{border-color:#e0a100;background:#fff8e6}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:15px 16px;width:100%;margin-top:8px;background:var(--b);color:#fff}button:disabled{opacity:.5}
+button.g{background:#fff;border:1px solid #cfd6e2;color:var(--b)}button.s{width:auto;padding:9px 14px;font-size:15px;margin:8px 0 0}
+#scanb{padding:22px 16px;margin:0 0 12px;font-size:23px;line-height:1.25;border-radius:20px}#scanb small{display:block;font-size:16px;font-weight:600}#scanb.out{background:#a85e00}#scanb.more{background:#4a5872}
+#st{text-align:center}#st.in,#st.out{border:2px solid var(--ok);background:#ecf7f0}#st.pend{border:2px solid #e0a100;background:#fff8e6}
+#stt{font-size:54px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}#stn{font-weight:700;font-size:18px}
+.tag{display:inline-block;font-weight:700;font-size:16px;padding:4px 16px;border-radius:20px;background:#eceff5;color:#3a4356}.in .tag,.out .tag{background:var(--ok);color:#fff}.pend .tag{background:#ffe2a8;color:#5c3a00}
+.two{display:flex;gap:16px}.two>div{flex:1;min-width:0}.two span{color:var(--mu);font-size:15px;display:block}.two b{font-size:27px;font-variant-numeric:tabular-nums;line-height:1.25}.two i{font-style:normal;font-size:17px;margin-left:5px}
+.bar{height:8px;border-radius:6px;background:#e3e7ef;margin:6px 0 4px;overflow:hidden}.bar u{display:block;height:100%;background:var(--b);border-radius:6px}
+.wk{display:flex;gap:5px;margin-top:10px}.wk div{flex:1;text-align:center;font-size:14px;color:var(--mu);min-width:0}
+.cd{display:flex;align-items:center;justify-content:center;height:42px;border-radius:11px;font-weight:700;font-size:15px;color:#3a4356;background:#e6e9f0}.cd.P{background:#1b7f45;color:#fff}.cd.H{background:#cdebd8;color:#0f5a2e}.cd.CL,.cd.ML,.cd.L{background:#6b4fc0;color:#fff}.cd.LW{background:#a85e00;color:#fff}.cd.A{background:#b8242c;color:#fff}.cd.U{background:#ffe2a8;color:#5c3a00}.cd.no{background:#fff;border:1px dashed #b9c2d0;color:#7a8497}
+.dr{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #edf0f5}.dr:first-child{border-top:0}.dr>span:first-child{width:66px}.dr>span:nth-child(2){flex:1;font-variant-numeric:tabular-nums}.dr .cd{width:44px;height:32px;font-size:14px}
+.rq{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #edf0f5}.rq:first-of-type{border-top:0}.rq>b{white-space:nowrap}
+.who{display:flex;justify-content:space-between;gap:10px;margin:2px 4px 10px;font-weight:700}.who a,a{color:var(--b)}.who a{font-weight:600;font-size:15px}
+#mth{display:flex;align-items:center;gap:8px}#mth b{flex:1;text-align:center;font-size:18px}#mth button{width:48px;margin:0;padding:8px 0}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{margin:0;padding:11px 4px;background:#eceff5;color:var(--ink);font-size:16px}.seg button.on{background:var(--b);color:#fff}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}#tabs>div{display:flex;max-width:520px;margin:auto}
+#tabs button{flex:1;margin:0;padding:17px 2px 16px;border-radius:0;background:none;color:var(--mu);font-weight:500;font-size:16px;border-top:4px solid transparent;position:relative;white-space:nowrap}#tabs button.on{color:var(--b);font-weight:700;border-top-color:var(--b)}
+#tabs button.dot:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#d3262f;top:11px;margin-left:3px}
+#cam{position:fixed;inset:0;z-index:9;margin:0;border-radius:0;border:0;display:flex;flex-direction:column;justify-content:center;background:#fff;overflow:auto}
+#vbx{overflow:hidden;border-radius:12px}#vbx video{display:block}#cam.face #qbox{display:none}#cam.face video{transform:scaleX(-1);max-height:70vh}#cam.face button{display:none}
 video{width:100%;border-radius:12px;background:#000;max-height:60vh;object-fit:cover}
-.muted{color:#5d6b7c;font-size:14px}.row{display:flex;gap:8px}.row>*{flex:1}
-input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10px;width:100%}
+.muted{color:var(--mu);font-size:15px}.row{display:flex;gap:8px}.row>*{flex:1}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10px;width:100%;background:#fff;color:inherit}
 .h{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #eef}.h:first-child{border-top:0}
-.pill{align-self:flex-start;white-space:nowrap;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#eef}.pill.w{background:#fff1cc;color:#7a5200}.pill.k{background:#dff5e7;color:#0d7a3a}.pill.x{background:#fde2e2;color:#a01d22}
-#net{font-size:13px;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:auto;background:#ffffff26}
-.bal{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f1f4f9;text-align:left;white-space:pre-line;font-size:15px;color:#1b2430}
-.lvr{display:flex;gap:8px}.lvb{flex:1;background:#fff;border:1px solid #d7dee8;border-radius:10px;padding:8px 10px}.lvn{display:flex;gap:10px;align-items:baseline;margin-top:4px;font-size:15px}.lvn b{font-size:20px}
-.hide{display:none}
-.mrm{margin-top:8px;padding:10px 12px;border-radius:10px;border-left:5px solid #0d7a3a;background:#ecfaf1;color:#1b2430}.mrm.wait{border-color:#e0a100;background:#fff8e6}.mrm.bad{border-color:#c0262d;background:#fdeeee}#mr button:disabled,#mrf button:disabled{opacity:.5}
-#mrp{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}.mrg{text-align:center;font-size:14px}.mrg img{width:100%;height:170px;object-fit:contain;background:#eef2f7;border:1px solid #d5dde8;border-radius:8px;display:block}
+.pill{align-self:flex-start;display:inline-block;white-space:nowrap;font-size:14px;font-weight:700;padding:3px 12px;border-radius:20px;background:#eceff5}.pill.w{background:#ffefc9;color:#7a5200}.pill.k{background:#dff5e7;color:#0d6a33}.pill.x{background:#fde2e2;color:#a01d22}
+summary{font-weight:700;padding:2px 0}
+#gw{display:flex;gap:12px;align-items:center;margin:10px 0 4px;text-align:left}#gw .gp{flex:none;font-size:38px;line-height:1}#gw b{display:block;font-size:18px}
+.hide,#cam.hide,#gw.hide{display:none}
+.mrm{padding:12px 14px;border-radius:14px;border-left:5px solid var(--ok);background:#ecf7f0;margin-bottom:12px}.mrm.wait{border-color:#e0a100;background:#fff8e6;color:var(--ink)}.mrm.bad{border-color:var(--er);background:#fdeeee;color:var(--ink)}.mrm.ok{color:var(--ink)}
+#mrp{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}.mrg{text-align:center;font-size:15px}.mrg span{display:block;margin-top:4px}.mrg button.s{margin-top:4px}.mrg img{width:100%;height:170px;object-fit:contain;background:#eef2f7;border:1px solid #d5dde8;border-radius:8px;display:block}
 #mcam{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;padding:10px}#mcam video{flex:1;min-height:0;max-height:none;object-fit:contain}
 #crop{position:fixed;inset:0;z-index:2147483000;background:#111;display:flex;flex-direction:column;color:#fff}
 #crop .cw{flex:1;position:relative;overflow:hidden;touch-action:none}#crop canvas{position:absolute;left:0;top:0}
@@ -35,30 +52,39 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
 #crop .cb{display:flex;gap:8px;padding:10px;flex-wrap:wrap}#crop .cb button{flex:1;margin:0;min-width:70px;padding:12px 6px;font-size:15px}
 #crop .ct{padding:10px 12px 0;font-size:15px}#crop.hide,#mcam.hide{display:none}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>IB Attendance</b><small id="co">Scan your ID card</small></div><span id="net"></span></header>
+<header><div><b>IB Attendance</b><small id="co">Scan your ID card</small></div><span id="net" role="status"></span></header>
 <main>
  <div id="setup" class="card hide"><b>First time on this phone</b>
   <p>Open the attendance link that the office gave you, or scan your ID card / the office's phone QR with the button below.</p></div>
- <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="gw" class="hide"></div><div id="rb" class="bal hide"></div><button id="fxb" class="hide" style="background:#b26a00" onclick="faceRetry()">📸 Retake face photo</button>
-  <div id="lvb" class="hide"><p class="muted" style="margin:10px 0 0">Need leave? Ask the office:</p>
-   <div class="row"><button class="g s" onclick="lvOpen('CL')">Ask for CL</button><button class="g s" onclick="lvOpen('ML')">Ask for ML</button></div><button class="g s" style="width:100%" onclick="lvOpen('SL')">Ask for other leave (write the reason)</button></div></div>
- <div id="mr" class="card hide"><div id="mrl"></div></div>
- <div id="mrf" class="card hide"><b id="mrt">Monthly report</b><p class="muted" id="mrh" style="margin:6px 0 0"></p><div id="mrp"></div><div id="mre" class="bad"></div>
-  <div id="mra" class="row"><button class="g" onclick="mrTake()">📷 Take photo</button><button class="g" onclick="$('mrg').click()">🖼 Choose photo</button></div>
-  <input type="file" id="mrc" class="hide" accept="image/*" capture="environment" onchange="mrPick(this)"><input type="file" id="mrg" class="hide" accept="image/*" onchange="mrPick(this)">
-  <button id="mrs" onclick="mrSend()">Send to the office</button><button class="g" onclick="mrShow=false;mrDraw()">Close</button></div>
- <div id="lv" class="card hide"><b id="lvt">Leave</b><div id="lvbal" class="bal" style="margin-top:8px">Checking your CL / ML balance…</div>
-  <div id="lvrw" class="hide" style="margin-top:8px"><label>Why do you need this leave?<br><textarea id="lvrs" rows="3" maxlength="200" style="font:inherit;width:100%;padding:10px;border:1px solid #bcc6d3;border-radius:10px" placeholder="e.g. Sister's marriage"></textarea></label></div>
-  <div class="row" style="margin-top:8px"><label>From<br><input type="date" id="lvf"></label><label>Days<br><select id="lvn"></select></label></div>
-  <p class="muted" style="margin:8px 0 0">The office must approve it. You will see the answer here (press “My leave”).</p><button onclick="lvSave()">Send leave request</button><button class="g" onclick="hide('lv')">Cancel</button></div>
+ <div id="res" class="card res hide" role="status"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><button id="fxb" class="hide" style="background:#a85e00" onclick="faceRetry()">📸 Retake face photo</button></div>
+ <section id="p_home">
+  <div id="st" class="card"><div id="sth"></div><div id="gw" class="hide"></div><div id="stx" class="muted"></div></div>
+  <div id="io" class="card two hide"></div>
+  <button id="scanb" onclick="camMode='';camStart()">Scan ID card<small id="scans"></small></button>
+  <div id="qbar" class="mrm wait hide"><span id="qtx"></span><br><button class="g s" onclick="sendNow(1)">Send now</button></div>
+  <div id="hbal" class="card two hide"></div>
+  <div id="wk" class="card hide"></div>
+  <button id="instb" class="g hide" onclick="install()">Add to home screen (works without internet)</button>
+ </section>
+ <section id="p_leave" class="hide"><div id="lwho"></div><div id="lbal"></div>
+  <button id="askb" style="margin:0 0 12px" onclick="lvOpen('CL')">+ Ask for leave</button>
+  <div id="lv" class="card hide"><b id="lvt">Ask for leave</b>
+   <div class="seg" id="lvk"><button data-k="CL" onclick="lvKind('CL')">Casual</button><button data-k="ML" onclick="lvKind('ML')">Medical</button><button data-k="SL" onclick="lvKind('SL')">Other</button></div>
+   <div id="lvrw" class="hide" style="margin-top:10px"><label>Why do you need this leave?<br><textarea id="lvrs" rows="3" maxlength="200" placeholder="e.g. Sister's marriage"></textarea></label></div>
+   <div class="row" style="margin-top:10px"><label>From<br><input type="date" id="lvf"></label><label>Days<br><select id="lvn"></select></label></div>
+   <p class="muted" style="margin:8px 0 0">The office must approve it. You will see the answer on this page.</p><button onclick="lvSave()">Send leave request</button><button class="g" onclick="lvClose()">Cancel</button></div>
+  <div id="lreq"></div></section>
+ <section id="p_days" class="hide"><div id="dwho"></div><div id="dlist"></div>
+  <details class="card"><summary>Scans sent from this phone</summary><div id="hist" class="muted">None yet.</div><div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button>
+   <p class="muted" style="margin:10px 0 0">Scans are saved on this phone first and sent to the office when there is internet. Version 2.35.0</p></details></section>
+ <section id="p_rep" class="hide"><div id="mr"><div id="mrl"></div></div>
+  <div id="mrf" class="card hide"><b id="mrt">Monthly report</b><p class="muted" id="mrh" style="margin:6px 0 0"></p><div id="mrp"></div><div id="mre" class="bad"></div>
+   <div id="mra" class="row"><button class="g" onclick="mrTake()">Take photo</button><button class="g" onclick="$('mrg').click()">Choose photo</button></div>
+   <input type="file" id="mrc" class="hide" accept="image/*" capture="environment" onchange="mrPick(this)"><input type="file" id="mrg" class="hide" accept="image/*" onchange="mrPick(this)">
+   <button id="mrs" onclick="mrSend()">Send to the office</button><button class="g" onclick="mrShow=false;mrDraw()">Close</button></div></section>
  <div id="cam" class="card hide"><div id="vbx" style="position:relative"><video id="vid" playsinline muted></video><div id="qbox" style="position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none"></div></div><p class="muted" id="camt">Hold the QR of the ID card inside the box.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g hide" id="torchb" onclick="camTorch()">🔦 Light</button><button class="g hide" id="zoomb" onclick="camZoom()">🔍 Zoom</button><button class="g" onclick="camStop()">Close camera</button></div></div>
- <button id="scanb" onclick="camMode='';camStart()">📷 Scan ID card</button>
- <button id="balb" class="g" onclick="balStart()">📅 My leave (CL / ML balance and requests)</button>
- <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
- <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
-  <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.33.0</p>
 </main>
+<nav id="tabs"><div><button id="t_home" class="on" onclick="tab('home')">Home</button><button id="t_leave" onclick="tab('leave')">My leave</button><button id="t_days" onclick="tab('days')">My days</button><button id="t_rep" class="hide" onclick="tab('rep')">Report</button></div></nav>
 <div id="crop" class="hide"><div class="ct" id="ctt">Move the green corners to the edges of the report.</div><div class="cb"><button type="button" style="background:#666" onclick="cropDone(0)">Cancel</button><button type="button" onclick="cropDone(1)">✔ Use this</button></div>
 <div class="cb" style="padding-top:0"><button type="button" style="background:#444" onclick="cropRot()">⟳ Turn</button><button type="button" style="background:#444" onclick="cropAuto()">✨ Auto</button><button type="button" style="background:#444" onclick="cropFull()">Full photo</button></div>
 <div class="cw" id="cw"><canvas id="cc"></canvas><div id="cbox"><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div></div></div>
@@ -73,7 +99,7 @@ const dev=(()=>{let d=localStorage.ibDev;if(!d){d=Array.from(crypto.getRandomVal
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const hm=iso=>{const d=new Date(iso);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-function net(){$('net').textContent=navigator.onLine?'Online':'No internet';}
+function net(){$('net').textContent=navigator.onLine?'Online':'No internet';$('net').className=navigator.onLine?'':'off'}
 // read what a card / link QR contains: token and/or office script id
 function parse(txt){txt=String(txt||'');const o={};const t=txt.match(/IBID1\.[a-z0-9]+\.\d+\.(?:\d{8}|0)\.[A-Z0-9]+/i);if(t)o.t=t[0];
  const s=txt.match(/[#&?]s=([\w-]{20,})/)||txt.match(/\/macros\/s\/([\w-]{20,})\/exec/);if(s)o.s=s[1];return o}
@@ -81,7 +107,8 @@ const SIDMAP={'AKfycbwxMyioK5SqpvIyQauLuOx1O4si8rU1_KItgzwHOIcfSyduZ-qN2B5YXFc8i
 async function setSid(s){s=smap(s);if(!s||s===SID)return;SID=s;localStorage.ibSid=s;await IBA.set('sid',s);hide('setup');hello()}
 async function hello(){if(!SID||!navigator.onLine)return;try{const r=await fetch(IBA.url(SID)+'?a=hello').then(x=>x.json());if(r&&r.cfg){CFG=r.cfg;await IBA.set('cfg',CFG);co();if(CFG.self)faLoad().catch(()=>{})}}catch(e){}}
 function co(){if(CFG.co)$('co').textContent=CFG.co}
-function result(cls,t,d,x,b){show('res');hide('fxb');hide('gw');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||'';if(b)LBAL=b;$('rb').innerHTML=balHtml(b);b?show('rb'):hide('rb')}
+function result(cls,t,d,x){WISH='';show('res');hide('fxb');hide('st');$('res').className='card res '+cls;$('rt').className='big '+cls;$('rt').textContent=t;$('rd').textContent=d||'';$('rx').textContent=x||''}
+function resOff(){hide('res');show('st')}
 function gps(){return new Promise(r=>{if(!navigator.geolocation)return r(null);let done=0;const f=v=>{if(!done){done=1;r(v)}};setTimeout(()=>f(null),9000);
  navigator.geolocation.getCurrentPosition(p=>f({la:p.coords.latitude,lo:p.coords.longitude,ac:Math.round(p.coords.accuracy)}),()=>f(null),{enableHighAccuracy:true,timeout:8500,maximumAge:120000})})}
 // ---- face: blink check (a printed photo cannot blink), then photo + face code. Works offline once the files are on the phone.
@@ -108,7 +135,7 @@ async function selfie(){let s=null;const v=$('vid'),c=$('cv');
  s.getTracks().forEach(t=>t.stop());v.srcObject=null;$('cam').classList.remove('face');hide('cam');
  let u=c.toDataURL('image/jpeg',.6);if(u.length>=115000)u=c.toDataURL('image/jpeg',.35);out.ph=u;return out}
 async function hist(add,patch){let H=(await IBA.get('hist'))||[];if(add)H.push(add);if(patch)H=H.map(h=>h.id===patch.id?{...h,...patch}:h);H=H.slice(-30);await IBA.set('hist',H);drawHist(H)}
-async function drawHist(H){H=H||(await IBA.get('hist'))||[];const Q=await IBA.all();
+async function drawHist(H){H=H||(await IBA.get('hist'))||[];const Q=await IBA.all();HI=H;QU=Q;await keepDays();draw();
  $('hist').innerHTML=H.length?H.slice().reverse().slice(0,12).map(h=>{const w=Q.some(q=>q.id===h.id),cls=w?'w':h.dup?'w':h.ok===false?'x':'k',st=w?'waiting':h.dup?'already marked':h.ok===false?'refused':'sent';
   return `<div class="h"><span>${esc(h.at.slice(8,10)+'.'+h.at.slice(5,7))} ${esc(hm(h.at))} · ${esc(h.t||(h.lv?h.lv:'scan'))}${h.d?'<br><span class="muted">'+esc(h.d)+'</span>':''}</span><span class="pill ${cls}">${st}</span></div>`}).join(''):'None yet.';
  $('qinfo').textContent=Q.length?Q.length+' scan(s) waiting to be sent.':'Everything is sent.'}
@@ -116,16 +143,21 @@ async function drawHist(H){H=H||(await IBA.get('hist'))||[];const Q=await IBA.al
 async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');return}
  const s={id:uid(),t:tok,at:new Date().toISOString(),dev,...(extra||{})};await IBA.put(s);last={tok,id:s.id,day:today(),at:s.at,fx:0};
  await hist({id:s.id,at:s.at,lv:s.lv,t:s.lv?s.lv+' (waiting)':'Scan '+hm(s.at)});
- result('wait',s.lv?(s.lv==='SL'?'LEAVE':s.lv)+' REQUEST SAVED':'SAVED '+hm(s.at),'Saved on this phone.','Getting location…');s.lv?hide('lvb'):show('lvb');
+ result('wait',s.lv?(s.lv==='SL'?'LEAVE':s.lv)+' REQUEST SAVED':'SAVED '+hm(s.at),'Saved on this phone.','Getting location…');
  if(CFG.self===undefined&&navigator.onLine&&!s.lv)await Promise.race([hello(),new Promise(r=>setTimeout(r,4000))]);
  const g=await gps();if(g){s.g=g}$('rx').textContent=g?'Location saved.':'No location (allow location for this page).';
  if(CFG.self&&!s.lv){const f=await selfie();if(f)Object.assign(s,f)}
- if((await IBA.all()).some(q=>q.id===s.id))await IBA.put(s);sendNow()}
-async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet now. Scans will be sent by themselves later.');regSync();return drawHist()}
+ if((await IBA.all()).some(q=>q.id===s.id))await IBA.put(s);await sendNow();
+ // no internet or no answer yet: the scan is safe on the phone, Home says so
+ if(!s.lv&&last&&last.id===s.id&&(await IBA.all()).some(q=>q.id===s.id)){resOff();draw()}}
+async function sendNow(btn){if(!navigator.onLine){regSync();await drawHist();if(btn)alertBox('No internet now. Scans will be sent by themselves later.');return}
  const r=await IBA.flush();if(r&&r.cfg){CFG=r.cfg;co()}
  if(r&&r.res&&r.res.some(x=>x.rp))await mrLoad();
- if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?(x.fx?'wait':'ok'):x.dup?'wait':'bad',x.t,x.d,'',x.bal);greet(x);if(x.fx&&last.fx<2)show('fxb');if(x.ok&&x.k==='lv')hide('lvb')}}
- if(!r)regSync();drawHist()}
+ if(r&&r.res&&r.res.some(x=>x.e&&(x.ok||x.dup)))await loadMe();
+ if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?(x.fx?'wait':'ok'):x.dup?'wait':'bad',x.t,x.d);if(x.fx&&last.fx<2)show('fxb');
+   // a good IN / OUT is shown on the Home card itself
+   if(x.ok&&!x.fx&&(x.k==='in'||x.k==='out')){resOff();WISH=greet(x)||''}}}
+ if(!r)regSync();await drawHist();if(r&&r.res&&r.res.length)refreshMe()}
 const FEST={'12-25':['🎄','Merry Christmas!'],'01-01':['🎉','Happy New Year!'],'01-12':['🙏','Swami Vivekananda Jayanti'],'01-23':['🇮🇳','Netaji Jayanti – Jai Hind!'],'01-26':['🇮🇳','Happy Republic Day!'],'08-15':['🇮🇳','Happy Independence Day!'],'10-02':['🕊️','Gandhi Jayanti'],'12-31':['✨','Last day of the year – thank you for this year!'],
 '2027-02-11':['📚','Happy Saraswati Puja!'],'2027-03-10':['🌙','Eid Mubarak!'],'2027-03-22':['🎨','Happy Dol Jatra!'],'2027-03-23':['🎨','Happy Holi!'],'2027-04-15':['🌼','Shubho Noboborsho! Happy Bengali New Year'],'2027-05-17':['🌙','Eid Mubarak!'],'2027-05-20':['🪷','Happy Buddha Purnima'],'2027-07-05':['🛕','Happy Rath Yatra!'],'2027-08-17':['🎗️','Happy Raksha Bandhan!'],'2027-08-25':['🪈','Happy Janmashtami!'],'2027-09-17':['🛠️','Happy Viswakarma Puja!'],'2027-09-29':['🙏','Shubho Mahalaya'],
 '2027-10-05':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-06':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-07':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-08':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-09':['🪔','Shubho Sharodiya! Happy Durga Puja'],'2027-10-10':['🙏','Shubho Bijoya!'],'2027-10-11':['🙏','Shubho Bijoya!'],'2027-10-15':['🪷','Happy Lakshmi Puja'],'2027-10-28':['🪔','Happy Kali Puja & Diwali!'],'2027-10-29':['🪔','Happy Diwali!'],'2027-10-31':['🌸','Happy Bhai Phonta!'],'2027-11-04':['🌅','Happy Chhath Puja!']};
@@ -137,12 +169,13 @@ function greet(x){try{if(!x||!x.ok||(x.k!=='in'&&x.k!=='out'))return;const e=x.e
  else if(x.k==='in'){const M=[['🌅','Good morning'],['☀️','Good afternoon'],['🌆','Good evening']][h<12?0:h<16?1:2],W=['Have a great day!','You are doing great work. Have a good day!','Wishing you a productive day!','Stay positive and have a wonderful day!','Smile – it is going to be a good day!'];pic=M[0];big=M[1]+(nm?', '+nm:'')+'!';sub=W[d.getDate()%W.length]}
  else{const W=['Thank you for your hard work today.','Great job today – rest well.','Thanks for today. See you tomorrow!'];pic=h>=19?'🌙':'🙏';big=(nm?'Well done, '+nm:'Well done')+'!';sub=W[d.getDate()%W.length]+' Get home safely.'}
  if(d.getDay()===6&&x.k==='out'&&!bd&&!f)sub+=' Enjoy your weekend!';
- $('gw').innerHTML='<div class="gp">'+pic+'</div><div><b>'+esc(big)+'</b>'+esc(sub)+'</div>';show('gw')}catch(err){}}
-function alertBox(m){$('qinfo').textContent=m}
+ return '<div class="gp">'+pic+'</div><div><b>'+esc(big)+'</b>'+esc(sub)+'</div>'}catch(err){}}
+function alertBox(m){$('qinfo').textContent=m;$('qtx').textContent=m}
 async function regSync(){try{const r=await navigator.serviceWorker.ready;if(r.sync)await r.sync.register('ib-send')}catch(e){}}
-function lvOpen(k){if(!last)return;if(k==='SL'&&(CFG.v||0)<9){result('wait','NOT READY YET','The office has to update its attendance link first (Invoice Book 2.27). Ask the office.');return}$('lvt').textContent=k==='SL'?'Ask for other leave':'Ask for '+k+(k==='CL'?' (casual leave)':' (medical leave)');k==='SL'?show('lvrw'):hide('lvrw');$('lvrs').value='';$('lvt').dataset.k=k;lvBal();$('lvf').value=today();
- $('lvn').innerHTML=Array.from({length:15},(_,i)=>`<option>${i+1}</option>`).join('');show('lv')}
-async function lvSave(){const k=$('lvt').dataset.k,rs=$('lvrs').value.trim();if(k==='SL'&&!rs){$('lvrs').focus();$('lvrs').style.borderColor='#c0262d';return}hide('lv');await scan(last.tok,{lv:k,rs:k==='SL'?rs:'',from:$('lvf').value||today(),n:+$('lvn').value||1,undo:last.day===$('lvf').value?last.id:''})}
+function lvOpen(k){if(!meOk())return;lvKind(k);$('lvrs').value='';$('lvrs').style.borderColor='';$('lvf').value=today();$('lvn').innerHTML=Array.from({length:15},(_,i)=>`<option>${i+1}</option>`).join('');show('lv');hide('askb');if($('p_leave').classList.contains('hide'))tab('leave')}
+function lvKind(k){$('lvt').dataset.k=k;document.querySelectorAll('#lvk button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));k==='SL'?show('lvrw'):hide('lvrw')}
+function lvClose(){hide('lv');show('askb')}
+async function lvSave(){const k=$('lvt').dataset.k,rs=$('lvrs').value.trim();if(!meOk())return draw();if(k==='SL'&&!rs){$('lvrs').focus();$('lvrs').style.borderColor='#c0262d';return}lvClose();scrollTo(0,0);await scan(ME.tok,{lv:k,rs:k==='SL'?rs:'',from:$('lvf').value||today(),n:+$('lvn').value||1})}
 // in-app camera scanner (for any card, old or new)
 let camBD=null,camK=0,camTr=null,camTo=false,camZ=0;
 async function camStart(){try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(e2){result('bad','CAMERA BLOCKED','Allow the camera for this page in the browser settings.');return}}
@@ -157,36 +190,87 @@ async function camStart(){try{camS=await navigator.mediaDevices.getUserMedia({vi
    const s=Math.min(1,900/Math.max(sw,sh)),w=Math.round(sw*s),hh=Math.round(sh*s);c.width=w;c.height=hh;x.drawImage(v,sx,sy,sw,sh,0,0,w,hh);
    const q=jsQR(x.getImageData(0,0,w,hh).data,w,hh,{inversionAttempts:'attemptBoth'});if(q&&q.data)txt=q.data}
   if(txt){const o=parse(txt);if(o.s)await setSid(o.s);
-   if(o.t){camStop();if(navigator.vibrate)navigator.vibrate(120);if(camMode==='bal'){camMode='';last={tok:o.t,id:'',day:today()};return balCheck(o.t)}return scan(o.t)}if(o.s){camStop();result('ok','READY','This phone is connected to the office. Now scan your ID card.');return}
+   if(o.t){camStop();if(navigator.vibrate)navigator.vibrate(120);if(camMode==='bal'){camMode='';return balCheck(o.t)}return scan(o.t)}if(o.s){camStop();result('ok','READY','This phone is connected to the office. Now scan your ID card.');return}
    $('camt').textContent='This QR is not an ID card.'}}finally{busy=false}};tick()}
 async function camTorch(){if(!camTr)return;camTo=!camTo;try{await camTr.applyConstraints({advanced:[{torch:camTo}]})}catch(e){}}
 async function camZoom(){if(!camTr)return;try{const c=camTr.getCapabilities(),st=[c.zoom.min||1,Math.min(2,c.zoom.max),Math.min(3,c.zoom.max)];camZ=(camZ+1)%st.length;await camTr.applyConstraints({advanced:[{zoom:st[camZ]}]});$('zoomb').textContent='🔍 Zoom '+(+st[camZ]).toFixed(1)+'×'}catch(e){}}
-let camMode='',LBAL='';
-// balance on the leave form: last known one at once, then fresh from the office when online
-async function lvBal(){const el=$('lvbal');el.innerHTML=LBAL?balHtml(LBAL.split('\n')[0]):'Checking your CL / ML balance…';if(!navigator.onLine){if(!LBAL)el.textContent='No internet – your CL / ML balance shows when the phone is online.';return}
- try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),t:last.tok,at:new Date().toISOString(),dev,lv:'BAL'}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];mrGot(x,last.tok);
-  if(x&&x.bal){LBAL=x.bal;el.innerHTML=balHtml(x.bal.split('\n')[0])}else if(!LBAL)el.textContent='The office has not sent your leave balance yet (the office must update its attendance link).'}catch(e){if(!LBAL)el.textContent='Could not get your balance now.'}}
-// "CL left this year: 9 of 12" -> two boxes: taken / left
-function balHtml(b){b=String(b||'');const L=b.split('\n'),m=[...(L[0]||'').matchAll(/(CL|ML) left this year: (-?\d+) of (\d+)/g)];if(!m.length)return esc(b);
- const box=([,k,l,q])=>{const left=Math.max(0,+l),tk=Math.max(0,+q-+l);return `<div class="lvb"><b>${k}</b> <span class="muted">${k==='CL'?'casual':'medical'} leave this year</span><div class="lvn"><span>Taken <b>${tk}</b></span><span>Left <b class="${left?'ok':'bad'}">${left}</b></span><span class="muted">of ${q}</span></div></div>`};
- return `<div class="lvr">${m.map(box).join('')}</div>`+(L.length>1?'<div style="margin-top:6px">'+esc(L.slice(1).join('\n'))+'</div>':'')}
+let camMode='';
 // face did not match the ID photo: take the face photo again (needs internet; the scan itself is already saved)
 async function faceRetry(){if(!last||!last.id)return;hide('fxb');if(!navigator.onLine){result('wait','NO INTERNET','Your scan is saved. The office will check the photo.');return}
  last.fx++;const f=await selfie();if(!f||!f.fd){result('wait','NO FACE FOUND','Your scan is saved. Hold the phone in front of your face in good light.');if(last.fx<2)show('fxb');return}
  result('wait','PLEASE WAIT','Checking your face…');try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),fix:last.id,t:last.tok,at:last.at,dev,...f}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];if(!x)throw 0;
-  result(x.ok&&!x.fx?'ok':'wait',x.t,x.d,'');if(x.fx&&last.fx<2)show('fxb')}catch(e){result('wait','NO ANSWER','Your scan is saved. The office will check the photo.')}}
-function balStart(){const go=()=>{camMode='bal';camStart()};if((CFG.v||0)>=5||!navigator.onLine)return go();hello().then(()=>{if((CFG.v||0)>=5)go();else result('wait','NOT READY YET','The office has to update its attendance link first (Invoice Book 2.22). Ask the office.')})}
-async function balCheck(tok){if(!SID){result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');return}
- if(!navigator.onLine){result('wait','NO INTERNET','Your leave balance needs internet. Try again when the phone is online.');return}
- result('wait','PLEASE WAIT','Asking the office…');try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),t:tok,at:new Date().toISOString(),dev,lv:'BAL'}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];
-  if(!x)throw 0;mrGot(x,tok);result(x.ok?'ok':'bad',x.t,x.d,'',x.bal);x.ok?show('lvb'):hide('lvb')}catch(e){result('bad','NO ANSWER','The office did not answer. Try again later.')}}
+  result(x.ok&&!x.fx?'ok':'wait',x.t,x.d);if(x.fx&&last.fx<2)show('fxb')}catch(e){result('wait','NO ANSWER','Your scan is saved. The office will check the photo.')}}
+// ---- who uses this phone: the last card the office accepted here. ME = {tok,id,name,bal(text from the office),dt,days,np,bad,seen}
+let ME=null,HI=[],QU=[],MYD={},WISH='',TAB='home',MO=0,meBusy=0;
+const tokId=t=>(String(t||'').match(/IBID1\.([a-z0-9]+)\./i)||[])[1]||'',ds_=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dt_=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8),12),first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// some sites share one phone: there the next person must not see the last person's leave, so it closes 5 minutes after the scan
+const shared=()=>{const t=Date.now()-10*864e5;return new Set(HI.filter(h=>h.e&&h.ok&&new Date(h.at)>t).map(h=>h.e.id)).size>1};
+const meOk=()=>!!ME&&!ME.bad&&(!shared()||Date.now()-(ME.seen||0)<3e5);
+async function loadMe(){ME=(await IBA.get('me'))||null;const m=await IBA.get('mr');if(!ME&&m&&m.tok)ME={tok:m.tok,id:m.id,name:m.name}}
+async function balCheck(tok){if(!SID)return result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');
+ if(!navigator.onLine)return result('wait','NO INTERNET','Your leave and days need internet the first time. Try again when the phone is online.');
+ result('wait','PLEASE WAIT','Asking the office…');const o={tok,id:tokId(tok),name:'',seen:Date.now()},x=await askMe(o);if(x&&x.ok){ME=o;await IBA.set('me',ME);resOff();draw()}else if(x)result('bad',x.t||'NOT ACCEPTED',x.d);else result('bad','NO ANSWER','The office did not answer. Try again later.')}
+// leave, days and reports of one employee. No phone id is sent to an older script (v13), because a leave question would register this phone there.
+async function askMe(o){try{let x;if((CFG.v||0)>=14)x=await mrPost({a:'me',t:o.tok,dev});else{const r=await mrPost({a:'scan',list:[{id:uid(),t:o.tok,at:new Date().toISOString(),lv:'BAL'}]});x=r&&r.res&&r.res[0]}
+ if(!x||x.t==='ERROR')return null;if(x.ok){o.id=x.e.id;o.name=x.e.name;o.bal=x.bal||'';o.dt=Date.now();o.days=x.days||null;o.np=x.np||0;o.bad='';await mrGot(x,o.tok)}return x}catch(e){return null}}
+async function refreshMe(){if(!meOk()||!SID||!navigator.onLine||meBusy||Date.now()-(ME.dt||0)<6e5)return;meBusy=1;const o={...ME},x=await askMe(o);meBusy=0;if(!x||!ME||ME.id!==o.id||ME.tok!==o.tok)return;
+ if(x.ok)ME={...o,seen:ME.seen};else ME.bad=x.d||x.t;await IBA.set('me',ME);draw()}
+// ---- days: the office list when the script sends it, else the IN / OUT times this phone itself has sent
+const tmOf=h=>(String(h.t||'').match(/^(?:IN|OUT)\s+(\d\d:\d\d)/)||[])[1]||hm(h.at),isIO=h=>h.ok===true&&(h.k==='in'||h.k==='out')&&h.e;
+async function keepDays(){MYD=(await IBA.get('myd'))||{};const n0=JSON.stringify(MYD);HI.filter(isIO).forEach(h=>{const p=MYD[h.e.id]=MYD[h.e.id]||{},d=ds_(new Date(h.at)),t=tmOf(h),x=p[d]||[t,''],a=[...new Set([x[0],x[1],t].filter(Boolean))].sort();p[d]=[a[0],a.length>1?a[a.length-1]:'']});
+ const old=ds_(new Date(Date.now()-64*864e5));for(const e in MYD)for(const d in MYD[e])if(d<old)delete MYD[e][d];if(JSON.stringify(MYD)!==n0)await IBA.set('myd',MYD)}
+const waitQ=()=>QU.filter(q=>!q.lv&&!q.fix&&ds_(new Date(q.at))===today()&&(!ME||tokId(q.t)===ME.id));
+function dayOf(d){const S=ME&&ME.days,l=ME&&(MYD[ME.id]||{})[d],s=S&&S[d];if(S&&d!==today())return s||['','',''];const a=[...new Set([s&&s[1],s&&s[2],l&&l[0],l&&l[1]].filter(Boolean))].sort();return [s&&s[0]&&!/^[WO]$/.test(s[0])?s[0]:a.length?'P':s?s[0]:'',a[0]||'',a.length>1?a[a.length-1]:'']}
+const CDN={P:'Present',H:'Half day',CL:'Casual leave',ML:'Medical leave',L:'Paid leave',LW:'Leave without pay',A:'Absent',W:'Weekly off',O:'Holiday',U:'Office will check'};
+const cd=c=>`<span class="cd ${c&&CDN[c]?c:'no'}" aria-label="${CDN[c]||'No entry'}">${c==='U'?'?':esc(c)||'–'}</span>`;
+// ---- the text from the office: "CL left this year: 9 of 12", requests, CL bonus, holidays. Anything else in it (voter card) is not shown on the phone.
+function balOf(b){const o={q:{},r:[],b:[],h:''};String(b||'').split('\n').forEach(l=>{let m;const Q=[...l.matchAll(/(CL|ML) left this year: (-?\d+) of (\d+)/g)];if(Q.length)return Q.forEach(x=>{o.q[x[1]]=[Math.max(0,+x[2]),+x[3]]});
+ if(m=l.match(/^CL bonus (.+?): (.*)$/))o.b.push([m[1],m[2]]);else if(m=l.match(/^Next holidays: (.*)$/))o.h=m[1];
+ else if(m=l.match(/^(CL|ML|Special leave|paid leave|leave without pay) ((?:\d\d\.\d\d(?:, )?)+): (.*)$/))o.r.push([m[1],m[2].split(', ').filter(Boolean),m[3]])});return o}
+// 29.12, 30.12 -> 29 – 30 December
+function dates(L){const f=x=>+x.slice(0,2)+' '+MPM[+x.slice(3)-1],a=L[0],z=L[L.length-1];if(L.length===1)return f(a);const y=new Date().getFullYear(),n=(k)=>new Date(y,+k.slice(3)-1,+k.slice(0,2),12),run=L.every((x,i)=>!i||Math.round((n(x)-n(L[i-1]))/864e5)===1);
+ return run?(a.slice(3)===z.slice(3)?+a.slice(0,2)+' – '+f(z):f(a)+' – '+f(z)):L.every(x=>x.slice(3)===a.slice(3))?L.map(x=>+x.slice(0,2)).join(', ')+' '+MPM[+a.slice(3)-1]:L.map(f).join(', ')}
+const LVN={CL:'CL',ML:'ML',SL:'Other leave','Special leave':'Other leave','paid leave':'Paid leave','leave without pay':'Leave without pay'};
+// ---- screens
+function tab(n){if(n!==TAB){TAB=n;resOff();MO=0;lvClose();scrollTo(0,0)}for(const k of ['home','leave','days','rep']){$('p_'+k).classList.toggle('hide',k!==n);$('t_'+k).classList.toggle('on',k===n)}draw();if(n!=='home')refreshMe()}
+function draw(){drawTabs();if(TAB==='home')drawHome();else if(TAB==='leave')drawLeave();else if(TAB==='days')drawDays()}
+function drawTabs(){const on=typeof MR!=='undefined'&&((MD&&MD.go)||(meOk()&&MR&&MR.id===ME.id&&MR.rp&&(MR.rp.l.length||MR.rp.on)));$('t_rep').classList.toggle('hide',!on);$('t_rep').classList.toggle('dot',!!on&&((MD&&!!MD.go)||(meOk()&&MR&&MR.id===ME.id&&MR.rp.l.some(mrTodo))));if(!on&&TAB==='rep')tab('home')}
+const askCard=w=>`<div class="card"><b>${ME&&ME.bad?'Scan your card again':'Scan your ID card once'}</b><p class="muted" style="margin:6px 0 0">${ME&&ME.bad?esc(ME.bad):'Then this phone can show '+w+'. This does not mark IN or OUT.'}</p><button onclick="camMode='bal';camStart()">Scan card to open</button></div>`;
+const whoRow=()=>`<div class="who"><span>${esc(ME.name)}</span><a href="#" onclick="camMode='bal';camStart();return false">Not you?</a></div>`;
+function drawHome(){const ok=meOk(),d=ok?dayOf(today()):['','',''],W=waitQ(),d0=new Date(),wt=W.map(q=>hm(q.at)),A=[...new Set([d[1],d[2],...(ok||!ME?wt:[])].filter(Boolean))].sort(),i=A[0]||'',o=A.length>1?A[A.length-1]:'',pend=(ok||!ME)&&wt.length&&wt.includes(o||i);
+ $('st').className='card '+($('res').classList.contains('hide')?'':'hide ')+(pend?'pend':o?'out':i?'in':'');
+ $('sth').innerHTML=i?`<span class="tag">${pend?(o?'OUT':'IN')+' saved, not sent yet':o?'You are OUT':'You are IN'}</span><div id="stt">${o||i}</div>`:`<div class="muted">${DN[d0.getDay()]}, ${d0.getDate()} ${MPM[d0.getMonth()]}</div><div id="stt">${hm(d0)}</div>${ok||!ME?'<span class="tag">'+(ok?(d[0]&&d[0]!=='P'?CDN[d[0]]:'Not marked IN yet'):'Ready to scan')+'</span>':'<span class="tag">Ready to scan</span>'}`;
+ $('gw').innerHTML=WISH;$('gw').classList.toggle('hide',!i||!WISH);
+ // place, face check and "sent" of the last scan today
+ const L=HI.filter(h=>isIO(h)&&ME&&h.e.id===ME.id&&ds_(new Date(h.at))===today()).pop(),say=L?String(L.d||'').replace(/^(Welcome|Goodbye), /,'').slice(first(L.e.name).length+2).replace(/✓ /g,'').replace(/\.\s+/g,' · ').replace(/\.$/,'').trim():'',warn=/OUTSIDE|⚠|No location/.test(say);
+ $('stx').innerHTML=!i?(ok?esc(ME.name):''):(WISH||!ok?'':'<div id="stn">'+esc(ME.name)+'</div>')+(pend?'It is safe on this phone and goes to the office when there is internet.':L?`<span class="${warn?'wait':''}">${say?esc(say)+' · ':''}Sent</span>`:'');
+ $('io').innerHTML=`<div><span>IN</span><b>${i||'--:--'}</b></div><div><span>OUT</span><b>${o||'--:--'}</b></div>`;$('io').classList.toggle('hide',!i);
+ $('scanb').className=!i?'':o?'more':'out';$('scans').textContent=!ok&&ME||shared()?'to mark IN or OUT':!i?'to mark IN':o?'to change your OUT time':'to mark OUT';
+ $('qbar').classList.toggle('hide',!QU.length);const nl=QU.filter(q=>q.lv).length,ns=QU.length-nl,pl=(n,w)=>n?[n+' '+w+(n>1?'s':'')]:[];$('qtx').textContent=[...pl(ns,'scan'),...pl(nl,'leave request')].join(' and ')+' waiting to be sent.';
+ const q=ok?balOf(ME.bal).q:{},K=['CL','ML'].filter(k=>q[k]);$('hbal').innerHTML=K.map(k=>`<div><span>${k} left</span><b>${q[k][0]}</b><i>of ${q[k][1]}</i></div>`).join('');$('hbal').classList.toggle('hide',!K.length);
+ $('wk').classList.toggle('hide',!ok);if(ok)$('wk').innerHTML='<b>Last 7 days</b><div class="wk">'+[6,5,4,3,2,1,0].map(n=>{const x=new Date();x.setDate(x.getDate()-n);const c=dayOf(ds_(x));return '<div>'+cd(c[0]||(n===0&&i?'P':''))+DN[x.getDay()].slice(0,3)+'</div>'}).join('')+'</div>'+(ME.days?'':'<div class="muted" style="margin-top:8px">From the scans on this phone.</div>')}
+function drawLeave(){const ok=meOk();$('askb').classList.toggle('hide',!ok||!$('lv').classList.contains('hide'));if(!ok){hide('lv');$('lwho').innerHTML=askCard('your leave');$('lbal').innerHTML=$('lreq').innerHTML='';return}
+ $('lwho').innerHTML=whoRow();const b=balOf(ME.bal),K=['CL','ML'].filter(k=>b.q[k]);let h=K.length?'<div class="card two">'+K.map(k=>{const [l,q]=b.q[k],t=Math.max(0,q-l);return `<div><span>${k==='CL'?'Casual leave (CL)':'Medical leave (ML)'}</span><b>${l}</b><i>left</i><div class="bar"><u style="width:${q?Math.min(100,t/q*100):0}%"></u></div><span>${t} of ${q} taken</span></div>`}).join('')+'</div>':`<div class="card muted">${ME.dt?'The office has not sent your leave balance yet.':navigator.onLine?'Asking the office for your leave balance…':'Your leave balance shows when the phone has internet.'}</div>`;
+ b.b.forEach(([p,t])=>{const m=t.match(/Rs (\d+)/),c=t.match(/^(\d+) CL taken, (?:no bonus \((.*)\)\.?$)?/),ap=/^APPROVED/.test(t),s=p.replace('Jan – Jun','January to June').replace('Jul – Dec','July to December');
+  h+=`<div class="card"><b>CL bonus ${ap?'approved':'so far'}</b><div class="${m?'ok ':''}" style="font-size:27px;font-weight:800;line-height:1.3">${m?'₹'+m[1]:c&&c[2]?'No bonus':esc(t)}</div><div class="muted">${esc(s)}${c?', '+c[1]+' CL taken':''}${c&&c[2]?'<br>Reason: '+esc(c[2]):''}${ap&&/\((.*)\)/.test(t)?', '+esc(t.match(/\((.*)\)/)[1]):''}</div></div>`});$('lbal').innerHTML=h;
+ const R=QU.filter(q=>q.lv&&tokId(q.t)===ME.id).map(q=>[LVN[q.lv]+', from '+dates([q.from.slice(8)+'.'+q.from.slice(5,7)])+', '+q.n+' day'+(q.n>1?'s':''),'Not sent yet','wait','']).concat(b.r.map(([k,D,s])=>{const a=/^APPROVED/.test(s),n=/^NOT/.test(s),x=s.replace(/^(APPROVED|NOT APPROVED|waiting for office approval)/,'').replace(/^\s*(–|as)?\s*/,'').replace(/[()]/g,'').trim();return [(LVN[k]||k)+', '+dates(D),a?'Approved':n?'Not approved':'Waiting',a?'ok':n?'bad':'wait',x]}));
+ $('lreq').innerHTML=`<div class="card"><b>My requests</b>${R.length?R.map(r=>`<div class="rq"><span>${esc(r[0])}${r[3]?'<br><span class="muted">'+esc(r[3])+'</span>':''}</span><b class="${r[2]}">${r[1]}</b></div>`).join(''):'<div class="muted">No requests now.</div>'}</div>`+(b.h?`<div class="card"><b>Next holidays</b>${b.h.split(/, (?=\d\d\.\d\d )/).map(x=>`<div class="rq"><span>${esc(x.slice(6))}</span><span class="muted">${dates([x.slice(0,5)])}</span></div>`).join('')}</div>`:'')}
+function drawDays(){if(!meOk()){$('dwho').innerHTML=askCard('your IN and OUT times');$('dlist').innerHTML='';return}
+ $('dwho').innerHTML=whoRow();const n=new Date(),y=new Date(n.getFullYear(),n.getMonth()-MO,1),end=MO?new Date(n.getFullYear(),n.getMonth(),0):n,T={P:0,L:0,A:0};let rows='';
+ for(let d=end.getDate();d>0;d--){const x=new Date(y.getFullYear(),y.getMonth(),d,12),c=dayOf(ds_(x));if(c[0]==='P')T.P++;if(c[0]==='H')T.P+=.5;if(/^(CL|ML|L|LW)$/.test(c[0]))T.L++;if(c[0]==='A')T.A++;if(!c[0]&&!c[1]&&!ME.days)continue;
+  rows+=`<div class="dr"><span>${DN[x.getDay()].slice(0,3)} ${d}</span><span>${c[1]?c[1]+' – '+(c[2]||'--:--'):`<span class="muted">${CDN[c[0]]||'No entry'}</span>`}${c[1]&&c[0]&&c[0]!=='P'?'<br><span class="muted">'+CDN[c[0]]+'</span>':''}</span>${cd(c[0])}</div>`}
+ $('dlist').innerHTML=`<div class="card" id="mth"><button class="g" onclick="MO=1;drawDays()" aria-label="Month before" ${MO?'disabled':''}>‹</button><b>${MPM[y.getMonth()]} ${y.getFullYear()}</b><button class="g" onclick="MO=0;drawDays()" aria-label="This month" ${MO?'':'disabled'}>›</button></div>`+
+  (ME.days?`<div class="card two"><div><span>Present</span><b>${T.P}</b></div><div><span>Leave</span><b>${T.L}</b></div><div><span>Absent</span><b>${T.A}</b></div></div>`:`<p class="muted" style="margin:0 4px 12px">${ME.np?'The office list opens only on your own registered phone. ':''}These are the IN and OUT times sent from this phone.</p>`)+
+  `<div class="card">${rows||'<span class="muted">Nothing in this month yet.</span>'}</div>`}
+setInterval(()=>{if(TAB==='home'&&!document.hidden)drawHome()},15000);
 function camStop(){cancelAnimationFrame(camT);if(camS)camS.getTracks().forEach(t=>t.stop());camS=null;camTr=null;$('vid').srcObject=null;hide('cam')}
 async function fromLink(){const o=parse(location.hash);if(o.s)await setSid(o.s);if(o.t){history.replaceState(null,'',location.pathname+(SID?'#s='+SID:''));await scan(o.t)}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;show('instb')});
 async function install(){if(ip){ip.prompt();ip=null;hide('instb')}}
 window.addEventListener('hashchange',fromLink);window.addEventListener('online',()=>{net();hello();sendNow()});window.addEventListener('offline',net);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendNow()});setInterval(()=>{if(navigator.onLine)sendNow()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sendNow();refreshMe();draw()}});setInterval(()=>{if(navigator.onLine)sendNow()},60000);
 (async()=>{net();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- SID=smap((await IBA.get('sid'))||localStorage.ibSid||'');if(SID&&localStorage.ibSid&&localStorage.ibSid!==SID){localStorage.ibSid=SID;await IBA.set('sid',SID)}if(SID&&!(await IBA.get('sid')))await IBA.set('sid',SID);CFG=(await IBA.get('cfg'))||{};co();
- await fromLink();if(!SID)show('setup');else hello();if(CFG.self&&navigator.onLine)setTimeout(()=>faLoad().catch(()=>{}),1500);drawHist();await mrLoad();if(!last){sendNow();mrRefresh()}mrRetry()})();
+ SID=smap((await IBA.get('sid'))||localStorage.ibSid||'');if(SID&&localStorage.ibSid&&localStorage.ibSid!==SID){localStorage.ibSid=SID;await IBA.set('sid',SID)}if(SID&&!(await IBA.get('sid')))await IBA.set('sid',SID);CFG=(await IBA.get('cfg'))||{};co();await loadMe();await mrLoad();await drawHist();
+ await fromLink();if(!SID)show('setup');else await hello();if(CFG.self&&navigator.onLine)setTimeout(()=>faLoad().catch(()=>{}),1500);await mrLoad();if(!last)await sendNow();refreshMe();mrRetry()})();
 </script></body></html>

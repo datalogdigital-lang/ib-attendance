@@ -34,7 +34,7 @@ function cropDone(use){if(!CR)return;hide('crop');document.body.style.overflow='
  document.addEventListener('pointerup',()=>{drag=null});addEventListener('resize',()=>{if(CR)cropDraw()})})();
 
 const MPM=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const mrN=ym=>MPM[+ym.slice(5,7)-1]+' '+ym.slice(0,4),mrD=d=>d.split('-').reverse().join('.'),mrTodo=x=>x.st===''||x.st==='more';
+const mrN=ym=>MPM[+ym.slice(5,7)-1]+' '+ym.slice(0,4),mrTodo=x=>x.st===''||x.st==='more';
 let MR=null,MD=null,mrBusy=false,mrMsg=null;
 // MR = {tok,id,name,rp:{today,l:[{ym,due,st,note}]}} (who and what is due); MD = the report being made {id,tok,name,ym,up,pages:[{img,f,s}],go}
 async function mrLoad(){MR=(await IBA.get('mr'))||null;MD=(await IBA.get('mrd'))||null;mrDraw()}
@@ -42,14 +42,21 @@ async function mrGot(x,tok){if(!x||!x.rp||!x.e)return;mrMsg=null;MR={tok,id:x.e.
 async function mrKeep(){if(MD)await IBA.set('mrd',MD);else await IBA.set('mrd',null)}
 async function mrPost(b){return fetch(IBA.url(SID),{method:'POST',body:JSON.stringify(b)}).then(x=>x.json())}
 async function mrRefresh(){if(!MR||!SID||!navigator.onLine||(CFG.v||0)<13)return;try{const r=await mrPost({a:'repst',t:MR.tok,dev});if(r&&r.ok)await mrGot(r,MR.tok)}catch(e){}}
-function mrDraw(){const box=$('mr');let h='';const td=today();
+const mrDay=d=>+d.slice(8)+' '+MPM[+d.slice(5,7)-1];
+function mrDraw(){const box=$('mr');let h='';const td=today(),mine=x=>MD&&MD.id===MR.id&&MD.ym===x.ym&&MD.pages.length;
  if(mrMsg)h+=`<div class="mrm ${mrMsg[0]}"><b>${esc(mrMsg[1])}</b>${mrMsg[2]?'<br>'+esc(mrMsg[2]):''}</div>`;
- if(MD&&MD.go){const n=MD.pages.filter(p=>p.f).length;h+=`<div class="mrm wait"><b>${esc(mrN(MD.ym))} report: ${mrBusy?'sending page '+Math.min(n+1,MD.pages.length)+' of '+MD.pages.length+'…':n+' of '+MD.pages.length+' pages sent'}</b><br>${mrBusy?'Keep this page open.':'It is saved on this phone. It is sent when there is internet and this page is open.'}</div>${mrBusy?'':'<button onclick="mrSend()">Send now</button><button class="g" onclick="mrEdit()">Change the photos</button>'}`}
- else if(MR&&MR.rp)for(const x of MR.rp.l){const late=td>x.due,nm=esc(mrN(x.ym)),mine=MD&&MD.id===MR.id&&MD.ym===x.ym&&MD.pages.length;
-  if(mrTodo(x))h+=`<div class="mrm ${late?'bad':'wait'}"><b>${late?'⚠ ':'📄 '}${x.st==='more'?nm+' report: please send it again':late?nm+' report NOT SUBMITTED':'Send your '+nm+' report'}</b><br>${x.st==='more'&&x.note?'Office: '+esc(x.note)+'<br>':''}${late?'The last date was ':'Last date: '}${mrD(x.due)}</div><button ${late?'style="background:#c0262d"':''} onclick="mrOpen('${x.ym}')">📄 ${mine?'Continue':'Send'} monthly report</button>`;
-  else if(x.st==='new')h+=`<div class="mrm ok"><b>${nm} report sent ✔</b><br>The office will check it. <a href="#" onclick="mrOpen('${x.ym}');return false">Send again</a></div>`;
-  else if(x===MR.rp.l[MR.rp.l.length-1]&&td<=x.due)h+=`<div class="mrm ok"><b>${nm} report accepted ✔</b></div>`}
- $('mrl').innerHTML=(h&&(MR||MD)?`<b>Monthly report</b> <span class="muted">${esc((MD&&MD.go?MD:MR||MD).name||'')}</span>`:'')+h;h?show('mr'):hide('mr');mrForm()}
+ if(MD&&MD.go){const n=MD.pages.filter(p=>p.f).length;h+=`<div class="card"><b>${esc(mrN(MD.ym))} report: ${mrBusy?'sending page '+Math.min(n+1,MD.pages.length)+' of '+MD.pages.length+'…':n+' of '+MD.pages.length+' pages sent'}</b><div class="muted">${mrBusy?'Keep this page open.':'It is saved on this phone. It is sent when there is internet and this page is open.'}</div>${mrBusy?'':'<button onclick="mrSend()">Send now</button><button class="g" onclick="mrEdit()">Change the photos</button>'}</div>`}
+ else if(MR&&MR.rp){const T=MR.rp.l.filter(mrTodo);
+  for(const x of T){const late=td>x.due,open=mrShow&&MD&&MD.ym===x.ym;
+   h+=`<div class="card"><b>${esc(mrN(x.ym))} report</b><div class="muted">${late?'The last date was ':'Last date: '}${mrDay(x.due)}</div><span class="pill ${late||x.st==='more'?'x':'w'}" style="margin-top:8px">${x.st==='more'?'Please send it again':late?'Not submitted':'Not sent yet'}</span>${x.st==='more'&&x.note?'<div style="margin-top:8px">Office: '+esc(x.note)+'</div>':''}</div>`;
+   if(!open)h+=mine(x)?`<button style="margin:0 0 12px" onclick="mrOpen('${x.ym}')">Continue with the photos</button>`:`<button style="margin:0" onclick="mrGo('${x.ym}',1)">Take photo of report</button><button class="g" style="margin:10px 0 12px" onclick="mrGo('${x.ym}')">Choose photo</button>`}
+  // nothing to send now: say which report comes next (script v14 tells who must send)
+  if(!T.length&&MR.rp.on){const c=td.slice(0,7),ym=MR.rp.on>c?MR.rp.on:c,k=+ym.slice(0,4)*12+ +ym.slice(5,7),m=MPM[k%12];h+=`<div class="card"><b>Nothing to send now</b><div class="muted">Next: ${esc(mrN(ym))} report, from 1 to ${+MR.rp.day||7} ${m}.</div></div>`}}
+ const E=MR&&MR.rp&&!(MD&&MD.go)?MR.rp.l.filter(x=>!mrTodo(x)).reverse():[];$('mrl').innerHTML=(h&&(MR||MD)?`<div class="who"><span>${esc((MD&&MD.go?MD:MR||MD).name||'')}</span></div>`:'')+h+
+  (E.length?`<div class="card"><b>Earlier reports</b>${E.map(x=>`<div class="rq"><span>${esc(mrN(x.ym))}${x.st==='new'?`<br><a href="#" onclick="mrOpen('${x.ym}');return false">Send again</a>`:''}</span><b class="${x.st==='ok'?'ok':'wait'}">${x.st==='ok'?'Accepted':'Sent'}</b></div>`).join('')}</div>`:'');
+ h||E.length?show('mr'):hide('mr');mrForm();if(typeof drawTabs==='function')drawTabs()}
+// the camera / photo list must open in the same tap, so nothing is awaited here
+function mrGo(ym,cam){mrOpen(ym);if(!MD||MD.go||MD.ym!==ym)return;if(cam)mrTake();else $('mrg').click()}
 async function mrOpen(ym){if(!MR)return;mrMsg=null;if(!MD||MD.id!==MR.id||MD.ym!==ym){if(MD&&MD.go)return;MD={id:MR.id,tok:MR.tok,name:MR.name,ym,up:uid(),pages:[],go:0}}MD.tok=MR.tok;mrShow=true;mrDraw();$('mrf').scrollIntoView({block:'start'})}
 function mrEdit(){if(!MD||mrBusy)return;MD.go=0;mrShow=true;mrKeep();mrDraw()}
 let mrShow=false;
