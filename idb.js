@@ -12,7 +12,7 @@ const IBA={
  // send every waiting scan; returns the office answers (or null when there is no internet)
  async flush(){if(IBA.sending)return null;IBA.sending=true;try{const sid=await IBA.get('sid'),L=await IBA.all();if(!sid||!L.length)return {res:[]};
   const r=await fetch(IBA.url(sid),{method:'POST',body:JSON.stringify({a:'scan',list:L.slice(0,40)})}).then(x=>x.json());if(!r||!r.ok)return null;
-  const done=[];for(const x of r.res||[]){if(x.ok||x.t!=='ERROR'){await IBA.del(x.id);done.push(x)}}if(r.cfg)await IBA.set('cfg',r.cfg);
+  const done=[];for(const x of r.res||[]){if(x.rp&&x.e){const s=L.find(q=>q.id===x.id);if(s)await IBA.set('mr',{tok:s.t,id:x.e.id,name:x.e.name,rp:x.rp})}if(x.ok||x.t!=='ERROR'){await IBA.del(x.id);done.push(x)}}if(r.cfg)await IBA.set('cfg',r.cfg);
   const H=(await IBA.get('hist'))||[];done.forEach(x=>{const i=H.findIndex(h=>h.id===x.id);if(i>=0)H[i]={...H[i],...x,sent:1}});await IBA.set('hist',H.slice(-30));
   if(L.length>40)setTimeout(()=>IBA.flush(),100);return r}catch(e){return null}finally{IBA.sending=false}}
 };

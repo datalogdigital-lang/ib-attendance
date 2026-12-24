@@ -24,6 +24,16 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
 .bal{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f1f4f9;text-align:left;white-space:pre-line;font-size:15px;color:#1b2430}
 .lvr{display:flex;gap:8px}.lvb{flex:1;background:#fff;border:1px solid #d7dee8;border-radius:10px;padding:8px 10px}.lvn{display:flex;gap:10px;align-items:baseline;margin-top:4px;font-size:15px}.lvn b{font-size:20px}
 .hide{display:none}
+.mrm{margin-top:8px;padding:10px 12px;border-radius:10px;border-left:5px solid #0d7a3a;background:#ecfaf1;color:#1b2430}.mrm.wait{border-color:#e0a100;background:#fff8e6}.mrm.bad{border-color:#c0262d;background:#fdeeee}#mr button:disabled,#mrf button:disabled{opacity:.5}
+#mrp{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}.mrg{text-align:center;font-size:14px}.mrg img{width:100%;height:170px;object-fit:contain;background:#eef2f7;border:1px solid #d5dde8;border-radius:8px;display:block}
+#mcam{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;padding:10px}#mcam video{flex:1;min-height:0;max-height:none;object-fit:contain}
+#crop{position:fixed;inset:0;z-index:2147483000;background:#111;display:flex;flex-direction:column;color:#fff}
+#crop .cw{flex:1;position:relative;overflow:hidden;touch-action:none}#crop canvas{position:absolute;left:0;top:0}
+#cbox{position:absolute;border:2px solid #2ecc71;box-shadow:0 0 0 4000px rgba(0,0,0,.55);touch-action:none}
+#cbox i{position:absolute;width:30px;height:30px;border:4px solid #2ecc71;background:rgba(46,204,113,.25);border-radius:50%;touch-action:none}
+#cbox i[data-h=tl]{left:-17px;top:-17px}#cbox i[data-h=tr]{right:-17px;top:-17px}#cbox i[data-h=bl]{left:-17px;bottom:-17px}#cbox i[data-h=br]{right:-17px;bottom:-17px}
+#crop .cb{display:flex;gap:8px;padding:10px;flex-wrap:wrap}#crop .cb button{flex:1;margin:0;min-width:70px;padding:12px 6px;font-size:15px}
+#crop .ct{padding:10px 12px 0;font-size:15px}#crop.hide,#mcam.hide{display:none}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>IB Attendance</b><small id="co">Scan your ID card</small></div><span id="net"></span></header>
 <main>
@@ -32,6 +42,11 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <div id="res" class="card res hide"><div id="rt" class="big"></div><div id="rd"></div><div id="rx" class="muted"></div><div id="gw" class="hide"></div><div id="rb" class="bal hide"></div><button id="fxb" class="hide" style="background:#b26a00" onclick="faceRetry()">📸 Retake face photo</button>
   <div id="lvb" class="hide"><p class="muted" style="margin:10px 0 0">Need leave? Ask the office:</p>
    <div class="row"><button class="g s" onclick="lvOpen('CL')">Ask for CL</button><button class="g s" onclick="lvOpen('ML')">Ask for ML</button></div><button class="g s" style="width:100%" onclick="lvOpen('SL')">Ask for other leave (write the reason)</button></div></div>
+ <div id="mr" class="card hide"><div id="mrl"></div></div>
+ <div id="mrf" class="card hide"><b id="mrt">Monthly report</b><p class="muted" id="mrh" style="margin:6px 0 0"></p><div id="mrp"></div><div id="mre" class="bad"></div>
+  <div id="mra" class="row"><button class="g" onclick="mrTake()">📷 Take photo</button><button class="g" onclick="$('mrg').click()">🖼 Choose photo</button></div>
+  <input type="file" id="mrc" class="hide" accept="image/*" capture="environment" onchange="mrPick(this)"><input type="file" id="mrg" class="hide" accept="image/*" onchange="mrPick(this)">
+  <button id="mrs" onclick="mrSend()">Send to the office</button><button class="g" onclick="mrShow=false;mrDraw()">Close</button></div>
  <div id="lv" class="card hide"><b id="lvt">Leave</b><div id="lvbal" class="bal" style="margin-top:8px">Checking your CL / ML balance…</div>
   <div id="lvrw" class="hide" style="margin-top:8px"><label>Why do you need this leave?<br><textarea id="lvrs" rows="3" maxlength="200" style="font:inherit;width:100%;padding:10px;border:1px solid #bcc6d3;border-radius:10px" placeholder="e.g. Sister's marriage"></textarea></label></div>
   <div class="row" style="margin-top:8px"><label>From<br><input type="date" id="lvf"></label><label>Days<br><select id="lvn"></select></label></div>
@@ -42,10 +57,14 @@ input,select{font:inherit;padding:10px;border:1px solid #bcc6d3;border-radius:10
  <button id="instb" class="g hide" onclick="install()">➕ Add to home screen (works without internet)</button>
  <div class="card" style="margin-top:12px"><b>Recent scans on this phone</b><div id="hist" class="muted">None yet.</div>
   <div id="qinfo" class="muted" style="margin-top:6px"></div><button class="g s" onclick="sendNow(1)">Send now</button></div>
- <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.25.0</p>
+ <p class="muted" style="text-align:center">Scans are saved on this phone first and sent to the office when there is internet.<br>Version 2.33.0</p>
 </main>
+<div id="crop" class="hide"><div class="ct" id="ctt">Move the green corners to the edges of the report.</div><div class="cb"><button type="button" style="background:#666" onclick="cropDone(0)">Cancel</button><button type="button" onclick="cropDone(1)">✔ Use this</button></div>
+<div class="cb" style="padding-top:0"><button type="button" style="background:#444" onclick="cropRot()">⟳ Turn</button><button type="button" style="background:#444" onclick="cropAuto()">✨ Auto</button><button type="button" style="background:#444" onclick="cropFull()">Full photo</button></div>
+<div class="cw" id="cw"><canvas id="cc"></canvas><div id="cbox"><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div></div></div>
+<div id="mcam" class="hide"><video id="mcv" playsinline muted></video><div class="row"><button class="g" onclick="mrShut()">Cancel</button><button onclick="mrShut(1)">📷 Take</button></div></div>
 <canvas id="cv" class="hide"></canvas>
-<script src="idb.js"></script><script src="jsQR.js"></script>
+<script src="idb.js"></script><script src="jsQR.js"></script><script src="report.js"></script>
 <script>
 const $=id=>document.getElementById(id),show=id=>$(id).classList.remove('hide'),hide=id=>$(id).classList.add('hide');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -104,6 +123,7 @@ async function scan(tok,extra){if(!SID){result('bad','NO OFFICE LINK','Open the 
  if((await IBA.all()).some(q=>q.id===s.id))await IBA.put(s);sendNow()}
 async function sendNow(btn){if(!navigator.onLine){if(btn)alertBox('No internet now. Scans will be sent by themselves later.');regSync();return drawHist()}
  const r=await IBA.flush();if(r&&r.cfg){CFG=r.cfg;co()}
+ if(r&&r.res&&r.res.some(x=>x.rp))await mrLoad();
  if(r&&r.res)for(const x of r.res){await hist(null,{id:x.id,ok:x.ok,t:x.t,d:x.d,dup:x.dup});if(last&&x.id===last.id&&!x.dupe){result(x.ok?(x.fx?'wait':'ok'):x.dup?'wait':'bad',x.t,x.d,'',x.bal);greet(x);if(x.fx&&last.fx<2)show('fxb');if(x.ok&&x.k==='lv')hide('lvb')}}
  if(!r)regSync();drawHist()}
 const FEST={'12-25':['🎄','Merry Christmas!'],'01-01':['🎉','Happy New Year!'],'01-12':['🙏','Swami Vivekananda Jayanti'],'01-23':['🇮🇳','Netaji Jayanti – Jai Hind!'],'01-26':['🇮🇳','Happy Republic Day!'],'08-15':['🇮🇳','Happy Independence Day!'],'10-02':['🕊️','Gandhi Jayanti'],'12-31':['✨','Last day of the year – thank you for this year!'],
@@ -144,7 +164,7 @@ async function camZoom(){if(!camTr)return;try{const c=camTr.getCapabilities(),st
 let camMode='',LBAL='';
 // balance on the leave form: last known one at once, then fresh from the office when online
 async function lvBal(){const el=$('lvbal');el.innerHTML=LBAL?balHtml(LBAL.split('\n')[0]):'Checking your CL / ML balance…';if(!navigator.onLine){if(!LBAL)el.textContent='No internet – your CL / ML balance shows when the phone is online.';return}
- try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),t:last.tok,at:new Date().toISOString(),dev,lv:'BAL'}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];
+ try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),t:last.tok,at:new Date().toISOString(),dev,lv:'BAL'}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];mrGot(x,last.tok);
   if(x&&x.bal){LBAL=x.bal;el.innerHTML=balHtml(x.bal.split('\n')[0])}else if(!LBAL)el.textContent='The office has not sent your leave balance yet (the office must update its attendance link).'}catch(e){if(!LBAL)el.textContent='Could not get your balance now.'}}
 // "CL left this year: 9 of 12" -> two boxes: taken / left
 function balHtml(b){b=String(b||'');const L=b.split('\n'),m=[...(L[0]||'').matchAll(/(CL|ML) left this year: (-?\d+) of (\d+)/g)];if(!m.length)return esc(b);
@@ -159,7 +179,7 @@ function balStart(){const go=()=>{camMode='bal';camStart()};if((CFG.v||0)>=5||!n
 async function balCheck(tok){if(!SID){result('bad','NO OFFICE LINK','Open the attendance link that the office gave you first.');return}
  if(!navigator.onLine){result('wait','NO INTERNET','Your leave balance needs internet. Try again when the phone is online.');return}
  result('wait','PLEASE WAIT','Asking the office…');try{const r=await fetch(IBA.url(SID),{method:'POST',body:JSON.stringify({a:'scan',list:[{id:uid(),t:tok,at:new Date().toISOString(),dev,lv:'BAL'}]})}).then(x=>x.json());const x=r&&r.res&&r.res[0];
-  if(!x)throw 0;result(x.ok?'ok':'bad',x.t,x.d,'',x.bal);x.ok?show('lvb'):hide('lvb')}catch(e){result('bad','NO ANSWER','The office did not answer. Try again later.')}}
+  if(!x)throw 0;mrGot(x,tok);result(x.ok?'ok':'bad',x.t,x.d,'',x.bal);x.ok?show('lvb'):hide('lvb')}catch(e){result('bad','NO ANSWER','The office did not answer. Try again later.')}}
 function camStop(){cancelAnimationFrame(camT);if(camS)camS.getTracks().forEach(t=>t.stop());camS=null;camTr=null;$('vid').srcObject=null;hide('cam')}
 async function fromLink(){const o=parse(location.hash);if(o.s)await setSid(o.s);if(o.t){history.replaceState(null,'',location.pathname+(SID?'#s='+SID:''));await scan(o.t)}}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;show('instb')});
@@ -168,5 +188,5 @@ window.addEventListener('hashchange',fromLink);window.addEventListener('online',
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendNow()});setInterval(()=>{if(navigator.onLine)sendNow()},60000);
 (async()=>{net();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  SID=smap((await IBA.get('sid'))||localStorage.ibSid||'');if(SID&&localStorage.ibSid&&localStorage.ibSid!==SID){localStorage.ibSid=SID;await IBA.set('sid',SID)}if(SID&&!(await IBA.get('sid')))await IBA.set('sid',SID);CFG=(await IBA.get('cfg'))||{};co();
- await fromLink();if(!SID)show('setup');else hello();if(CFG.self&&navigator.onLine)setTimeout(()=>faLoad().catch(()=>{}),1500);drawHist();if(!last)sendNow()})();
+ await fromLink();if(!SID)show('setup');else hello();if(CFG.self&&navigator.onLine)setTimeout(()=>faLoad().catch(()=>{}),1500);drawHist();await mrLoad();if(!last){sendNow();mrRefresh()}mrRetry()})();
 </script></body></html>
